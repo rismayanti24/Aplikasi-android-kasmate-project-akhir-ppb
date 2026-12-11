@@ -22,12 +22,13 @@ TagihanKas tagihan({
   int porsiLama = 33333,
   Map<String, int> porsi = const {'a': 33334, 'b': 33333, 'c': 33333},
   List<String> target = const [],
+  String sumberDana = 'Kas grup',
 }) =>
     TagihanKas(
       id: id,
       judul: id,
       tanggal: '20 Nov 2026',
-      sumberDana: 'Kas grup',
+      sumberDana: sumberDana,
       items: const [],
       subtotal: total,
       pajak: 0,
@@ -146,7 +147,7 @@ void main() {
       final store = KasStore();
       addTearDown(store.dispose);
       final g = grup([anggota('a', tagihan: 33334), anggota('b'), anggota('c')],
-          tagihanList: [tagihan()]);
+          tagihanList: [tagihan(sumberDana: 'Dana pribadi')]);
       store.value = KasRootState(aktifGrupId: g.id, daftarGrup: [g]);
       expect(store.tagihanSaya().single.nominal, 33334);
       expect(store.totalHarusBayar, 33334);
