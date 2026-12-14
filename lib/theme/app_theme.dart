@@ -52,5 +52,26 @@ class AppTheme {
       seedColor: const Color(0xFF074E3B),
       brightness: Brightness.dark,
     ),
+    scaffoldBackgroundColor: const Color(0xFF0F172A),
+    cardColor: const Color(0xFF1E293B),
+    dividerColor: const Color(0xFF334155),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: Color(0xFF1E293B),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Color(0xFF1E293B),
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Color(0xFF0F172A),
+      foregroundColor: Color(0xFFF8FAFC),
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      iconTheme: IconThemeData(color: Color(0xFFF8FAFC)),
+      titleTextStyle: TextStyle(
+        color: Color(0xFFF8FAFC),
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
   );
 }

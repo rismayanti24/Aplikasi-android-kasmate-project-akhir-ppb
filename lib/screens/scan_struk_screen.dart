@@ -56,9 +56,11 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
   }
 
   void _pilihSumberFoto() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -73,7 +75,9 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5E7EB),
+                  color: isDark
+                      ? const Color(0xFF475569)
+                      : const Color(0xFFE5E7EB),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -86,12 +90,15 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
+                    color: isDark
+                        ? const Color(0xFF064E3B)
+                        : const Color(0xFFDCFCE7),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.camera_alt_outlined, color: _primaryGreen),
+                  child: Icon(Icons.camera_alt_outlined, color: accentGreen),
                 ),
-                title: const Text('Gunakan Kamera', style: TextStyle(fontWeight: FontWeight.w600)),
+                title: const Text('Gunakan Kamera',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: const Text('Foto struk fisik secara langsung'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -103,12 +110,20 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE0E7FF),
+                    color: isDark
+                        ? const Color(0xFF1E1B4B)
+                        : const Color(0xFFE0E7FF),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.photo_library_outlined, color: Color(0xFF4338CA)),
+                  child: Icon(
+                    Icons.photo_library_outlined,
+                    color: isDark
+                        ? const Color(0xFFA5B4FC)
+                        : const Color(0xFF4338CA),
+                  ),
                 ),
-                title: const Text('Pilih dari Galeri', style: TextStyle(fontWeight: FontWeight.w600)),
+                title: const Text('Pilih dari Galeri',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: const Text('Gunakan foto struk yang sudah ada di HP'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -185,7 +200,8 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
     int totalDitemukan = 0;
 
     // Ambil baris pertama sebagai kemungkinan nama toko/merchant
-    if (recognized.blocks.isNotEmpty && recognized.blocks.first.lines.isNotEmpty) {
+    if (recognized.blocks.isNotEmpty &&
+        recognized.blocks.first.lines.isNotEmpty) {
       final firstLine = recognized.blocks.first.lines.first.text.trim();
       if (firstLine.length > 2 && firstLine.length < 35) {
         _namaTokoPrediksi = firstLine;
@@ -224,11 +240,14 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
         final lower = text.toLowerCase();
 
         // Cek total belanja
-        if (lower.contains('total') || lower.contains('grand total') || lower.contains('jumlah')) {
+        if (lower.contains('total') ||
+            lower.contains('grand total') ||
+            lower.contains('jumlah')) {
           final matches = priceRegex.allMatches(text);
           if (matches.isNotEmpty) {
             final rawPrice = matches.last.group(0)!;
-            final parsed = int.tryParse(rawPrice.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+            final parsed =
+                int.tryParse(rawPrice.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
             if (parsed > 0) {
               totalDitemukan = parsed;
             }
@@ -245,7 +264,8 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
         final match = priceRegex.firstMatch(text);
         if (match != null) {
           final rawPrice = match.group(0)!;
-          final harga = int.tryParse(rawPrice.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+          final harga =
+              int.tryParse(rawPrice.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
 
           if (harga >= 500 && harga <= 5000000) {
             // Ambil teks sebelum harga sebagai nama barang
@@ -340,7 +360,8 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
 
     if (itemsFinal.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Minimal harus ada 1 item dengan harga di atas 0')),
+        const SnackBar(
+            content: Text('Minimal harus ada 1 item dengan harga di atas 0')),
       );
       return;
     }
@@ -356,46 +377,66 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final borderCol =
+        isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB);
+    final textPrimary =
+        isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final textMuted =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: scaffoldBg,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF111827)),
-        title: const Text(
+        iconTheme: IconThemeData(color: textPrimary),
+        title: Text(
           'Pindai Struk Belanja (OCR)',
-          style: TextStyle(color: Color(0xFF111827), fontSize: 17, fontWeight: FontWeight.w700),
+          style: TextStyle(
+              color: textPrimary, fontSize: 17, fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
             tooltip: 'Ambil Foto Lain',
-            icon: const Icon(Icons.add_a_photo_outlined, color: _primaryGreen),
+            icon: Icon(Icons.add_a_photo_outlined, color: accentGreen),
             onPressed: _pilihSumberFoto,
           ),
         ],
       ),
       body: SafeArea(
         child: _isProcessing
-            ? const Center(
+            ? Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(color: _primaryGreen),
-                    SizedBox(height: 16),
+                    CircularProgressIndicator(color: accentGreen),
+                    const SizedBox(height: 16),
                     Text(
                       'Membaca teks struk dengan Google ML Kit...',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF374151)),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: isDark
+                            ? const Color(0xFFE2E8F0)
+                            : const Color(0xFF374151),
+                      ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       'Mengekstrak nama item & nominal otomatis',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                      style: TextStyle(fontSize: 12, color: textMuted),
                     ),
                   ],
                 ),
               )
             : SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -407,8 +448,10 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
-                          color: const Color(0xFFF3F4F6),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                          color: isDark
+                              ? const Color(0xFF1E293B)
+                              : const Color(0xFFF3F4F6),
+                          border: Border.all(color: borderCol),
                           image: DecorationImage(
                             image: FileImage(_imageFile!),
                             fit: BoxFit.cover,
@@ -430,7 +473,8 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                           padding: const EdgeInsets.all(12),
                           child: Row(
                             children: [
-                              const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 18),
+                              const Icon(Icons.check_circle_rounded,
+                                  color: Color(0xFF10B981), size: 18),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
@@ -445,8 +489,11 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                               ),
                               TextButton.icon(
                                 onPressed: _pilihSumberFoto,
-                                icon: const Icon(Icons.refresh_rounded, size: 14, color: Colors.white),
-                                label: const Text('Ganti', style: TextStyle(color: Colors.white, fontSize: 12)),
+                                icon: const Icon(Icons.refresh_rounded,
+                                    size: 14, color: Colors.white),
+                                label: const Text('Ganti',
+                                    style: TextStyle(
+                                        color: Colors.white, fontSize: 12)),
                               ),
                             ],
                           ),
@@ -459,17 +506,19 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                       children: [
                         Text(
                           'Item Terdeteksi (${_namaControllers.length})',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF111827),
+                            color: textPrimary,
                           ),
                         ),
                         TextButton.icon(
                           onPressed: _tambahItemBaru,
                           icon: const Icon(Icons.add_rounded, size: 16),
-                          label: const Text('Tambah Item', style: TextStyle(fontSize: 12)),
-                          style: TextButton.styleFrom(foregroundColor: _primaryGreen),
+                          label: const Text('Tambah Item',
+                              style: TextStyle(fontSize: 12)),
+                          style: TextButton.styleFrom(
+                              foregroundColor: accentGreen),
                         ),
                       ],
                     ),
@@ -481,30 +530,37 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                         padding: const EdgeInsets.all(24),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: cardBg,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                          border: Border.all(color: borderCol),
                         ),
-                        child: const Column(
+                        child: Column(
                           children: [
-                            Icon(Icons.document_scanner_outlined, size: 48, color: Color(0xFF9CA3AF)),
-                            SizedBox(height: 8),
-                            Text('Belum ada foto struk yang dipindai', style: TextStyle(color: Color(0xFF6B7280))),
+                            const Icon(Icons.document_scanner_outlined,
+                                size: 48, color: Color(0xFF9CA3AF)),
+                            const SizedBox(height: 8),
+                            Text('Belum ada foto struk yang dipindai',
+                                style: TextStyle(color: textMuted)),
                           ],
                         ),
                       )
                     else
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: cardBg,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                          border: Border.all(color: borderCol),
                         ),
                         child: ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: _namaControllers.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                          separatorBuilder: (_, __) => Divider(
+                            height: 1,
+                            color: isDark
+                                ? const Color(0xFF334155)
+                                : const Color(0xFFF3F4F6),
+                          ),
                           itemBuilder: (context, index) {
                             return Padding(
                               padding: const EdgeInsets.all(12),
@@ -517,10 +573,13 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                                       decoration: const InputDecoration(
                                         hintText: 'Nama barang',
                                         isDense: true,
-                                        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                        contentPadding: EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 8),
                                         border: UnderlineInputBorder(),
                                       ),
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                                      style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500),
                                       onChanged: (_) => setState(() {}),
                                     ),
                                   ),
@@ -530,20 +589,26 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                                     child: TextField(
                                       controller: _hargaControllers[index],
                                       keyboardType: TextInputType.number,
-                                      inputFormatters: [CurrencyInputFormatter()],
+                                      inputFormatters: [
+                                        CurrencyInputFormatter()
+                                      ],
                                       decoration: const InputDecoration(
                                         prefixText: 'Rp ',
                                         hintText: '0',
                                         isDense: true,
-                                        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                        contentPadding: EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 8),
                                         border: UnderlineInputBorder(),
                                       ),
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                                      style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600),
                                       onChanged: (_) => setState(() {}),
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.close_rounded, size: 18, color: Color(0xFFEF4444)),
+                                    icon: const Icon(Icons.close_rounded,
+                                        size: 18, color: Color(0xFFEF4444)),
                                     onPressed: () => _hapusItem(index),
                                   ),
                                 ],
@@ -557,29 +622,40 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
 
                     // Total Ringkasan
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
+                        color: isDark
+                            ? const Color(0xFF064E3B)
+                            : const Color(0xFFECFDF5),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFA7F3D0)),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF047857)
+                              : const Color(0xFFA7F3D0),
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Total Belanja Struk',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: _primaryGreen,
+                              color: isDark
+                                  ? const Color(0xFF6EE7B7)
+                                  : _primaryGreen,
                             ),
                           ),
                           Text(
                             formatRupiah(_hitungTotalItems),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: _primaryGreen,
+                              color: isDark
+                                  ? const Color(0xFF6EE7B7)
+                                  : _primaryGreen,
                             ),
                           ),
                         ],
@@ -590,7 +666,8 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
 
                     // Tombol Gunakan Hasil Scan
                     ElevatedButton.icon(
-                      onPressed: _namaControllers.isEmpty ? null : _gunakanHasil,
+                      onPressed:
+                          _namaControllers.isEmpty ? null : _gunakanHasil,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _primaryGreen,
                         foregroundColor: Colors.white,
@@ -603,7 +680,8 @@ class _ScanStrukScreenState extends State<ScanStrukScreen> {
                       icon: const Icon(Icons.check_rounded, size: 20),
                       label: const Text(
                         'Gunakan Hasil Scan ke Form',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600),
                       ),
                     ),
                     const SizedBox(height: 12),

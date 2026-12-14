@@ -4,7 +4,8 @@ import 'package:ppb1/data/kas_store.dart';
 import 'package:ppb1/screens/statistik_screen.dart';
 
 void main() {
-  testWidgets('StatistikScreen stabil dan menampilkan data fallback saat tagihan kosong',
+  testWidgets(
+      'StatistikScreen stabil dan menampilkan data fallback saat tagihan kosong',
       (WidgetTester tester) async {
     // Setup state grup dengan pengeluaran dan saldo, tetapi daftarTagihan kosong
     kasStore.value = KasRootState(
@@ -47,13 +48,14 @@ void main() {
     // Verifikasi bahwa layar tidak crash, menampilkan nominal pengeluaran dan fallback kategori
     expect(find.text('Statistik Pengeluaran'), findsOneWidget);
     expect(find.text('Rp 150.000'), findsWidgets);
-    expect(find.text('Pemasukan Kas'), findsOneWidget);
+    expect(find.text('Pemasukan Kas'), findsNothing);
     expect(find.text('Saldo Kas Grup'), findsOneWidget);
     // Kategori fallback mengalokasikan ke Lain-lain & Opsional sehingga tidak kosong mendadak
     expect(find.text('Lain-lain & Opsional'), findsOneWidget);
   });
 
-  testWidgets('StatistikScreen mengelompokkan kategori konsumsi dan olahan makanan dengan benar (Poin 52)',
+  testWidgets(
+      'StatistikScreen mengelompokkan kategori konsumsi dan olahan makanan dengan benar (Poin 52)',
       (WidgetTester tester) async {
     kasStore.value = KasRootState(
       aktifGrupId: 'grp_kuliner',
@@ -83,8 +85,10 @@ void main() {
               tanggal: 'Bulan ini',
               sumberDana: 'Kas grup',
               items: const [
-                ItemBelanja(id: 'i1', nama: 'Sate Padang Daging Sapi', harga: 50000),
-                ItemBelanja(id: 'i2', nama: 'Martabak Telur Spesial', harga: 70000),
+                ItemBelanja(
+                    id: 'i1', nama: 'Sate Padang Daging Sapi', harga: 50000),
+                ItemBelanja(
+                    id: 'i2', nama: 'Martabak Telur Spesial', harga: 70000),
               ],
               subtotal: 120000,
               pajak: 0,

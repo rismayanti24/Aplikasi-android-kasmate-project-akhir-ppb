@@ -133,18 +133,14 @@ class _StatistikScreenState extends State<StatistikScreen> {
     }
   }
 
-  int _hitungTotalPengeluaranPeriode(GrupKas g, List<TagihanKas> filteredTagihan) {
+  int _hitungTotalPengeluaranPeriode(
+      GrupKas g, List<TagihanKas> filteredTagihan) {
     final sumFiltered = filteredTagihan.fold<int>(0, (sum, t) => sum + t.total);
-    if (_selectedPeriode == 'Bulan Ini' || _selectedPeriode == '6 Bulan Terakhir') {
+    if (_selectedPeriode == 'Bulan Ini' ||
+        _selectedPeriode == '6 Bulan Terakhir') {
       return sumFiltered > 0 ? sumFiltered : g.pengeluaran;
     }
     return sumFiltered;
-  }
-
-  int _hitungTotalPemasukanPeriode(GrupKas g) {
-    final lunasList = g.daftarRiwayatPembayaran.where((r) => r.status.toLowerCase() == 'lunas');
-    final sumLunas = lunasList.fold<int>(0, (sum, r) => sum + r.nominal);
-    return sumLunas > 0 ? sumLunas : g.pemasukan;
   }
 
   // Data kategori riil dengan validasi fallback data transaksi riil (Poin 42) & perluasan kamus kata kunci (Poin 52)
@@ -159,28 +155,116 @@ class _StatistikScreenState extends State<StatistikScreen> {
     int lainnya = 0;
 
     const kataKunciUtilitas = [
-      'wifi', 'wi-fi', 'internet', 'indihome', 'biznet', 'firstmedia',
-      'listrik', 'pln', 'token', 'air', 'pdam', 'kas bulanan', 'iuran',
-      'kebersihan', 'keamanan', 'satpam', 'kos', 'kontrakan', 'sewa',
-      'maintenance', 'servis', 'service',
+      'wifi',
+      'wi-fi',
+      'internet',
+      'indihome',
+      'biznet',
+      'firstmedia',
+      'listrik',
+      'pln',
+      'token',
+      'air',
+      'pdam',
+      'kas bulanan',
+      'iuran',
+      'kebersihan',
+      'keamanan',
+      'satpam',
+      'kos',
+      'kontrakan',
+      'sewa',
+      'maintenance',
+      'servis',
+      'service',
     ];
 
     const kataKunciBelanja = [
-      'belanja', 'dapur', 'galon', 'aqua', 'le minerale', 'sembako', 'beras',
-      'minyak', 'telur', 'sabun', 'shampoo', 'deterjen', 'odol', 'tisu', 'tissue',
-      'sapu', 'pel', 'supermarket', 'minimarket', 'indomaret', 'alfamart',
-      'hypermart', 'transmart', 'alat', 'atk', 'print', 'fotokopi', 'modul',
-      'buku', 'kertas',
+      'belanja',
+      'dapur',
+      'galon',
+      'aqua',
+      'le minerale',
+      'sembako',
+      'beras',
+      'minyak',
+      'telur',
+      'sabun',
+      'shampoo',
+      'deterjen',
+      'odol',
+      'tisu',
+      'tissue',
+      'sapu',
+      'pel',
+      'supermarket',
+      'minimarket',
+      'indomaret',
+      'alfamart',
+      'hypermart',
+      'transmart',
+      'alat',
+      'atk',
+      'print',
+      'fotokopi',
+      'modul',
+      'buku',
+      'kertas',
     ];
 
     const kataKunciMakanan = [
-      'makan', 'minum', 'kopi', 'coffee', 'cafe', 'kafe', 'snack', 'cemilan',
-      'sarapan', 'lunch', 'dinner', 'bukber', 'nasi', 'mie', 'bakso', 'sate',
-      'ayam', 'bebek', 'daging', 'sapi', 'kambing', 'ikan', 'seafood', 'udang',
-      'cumi', 'martabak', 'gorengan', 'roti', 'kue', 'boba', 'teh', 'jus',
-      'juice', 'es ', 'burger', 'pizza', 'resto', 'restaurant', 'warung',
-      'warkop', 'geprek', 'pecel', 'soto', 'rawon', 'gudeg', 'rendang',
-      'padang', 'katering', 'catering', 'gofood', 'grabfood', 'shopeefood',
+      'makan',
+      'minum',
+      'kopi',
+      'coffee',
+      'cafe',
+      'kafe',
+      'snack',
+      'cemilan',
+      'sarapan',
+      'lunch',
+      'dinner',
+      'bukber',
+      'nasi',
+      'mie',
+      'bakso',
+      'sate',
+      'ayam',
+      'bebek',
+      'daging',
+      'sapi',
+      'kambing',
+      'ikan',
+      'seafood',
+      'udang',
+      'cumi',
+      'martabak',
+      'gorengan',
+      'roti',
+      'kue',
+      'boba',
+      'teh',
+      'jus',
+      'juice',
+      'es ',
+      'burger',
+      'pizza',
+      'resto',
+      'restaurant',
+      'warung',
+      'warkop',
+      'geprek',
+      'pecel',
+      'soto',
+      'rawon',
+      'gudeg',
+      'rendang',
+      'padang',
+      'katering',
+      'catering',
+      'gofood',
+      'grabfood',
+      'shopeefood',
     ];
 
     bool cocokKataKunci(TagihanKas t, List<String> kataKunci) {
@@ -293,6 +377,7 @@ class _StatistikScreenState extends State<StatistikScreen> {
 
   // Drill-down bottom sheet untuk melihat transaksi per kategori (Poin 53)
   void _tampilkanDrillDown(BuildContext context, _KategoriData kategori) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -305,9 +390,10 @@ class _StatistikScreenState extends State<StatistikScreen> {
           expand: false,
           builder: (_, scrollCtrl) {
             return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(24)),
               ),
               child: Column(
                 children: [
@@ -317,7 +403,9 @@ class _StatistikScreenState extends State<StatistikScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCBD5E1),
+                      color: isDark
+                          ? const Color(0xFF475569)
+                          : const Color(0xFFCBD5E1),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -332,7 +420,8 @@ class _StatistikScreenState extends State<StatistikScreen> {
                             color: kategori.color.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(kategori.icon, size: 18, color: kategori.color),
+                          child: Icon(kategori.icon,
+                              size: 18, color: kategori.color),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -341,24 +430,29 @@ class _StatistikScreenState extends State<StatistikScreen> {
                             children: [
                               Text(
                                 kategori.nama,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF0F172A),
+                                  color: isDark
+                                      ? const Color(0xFFF8FAFC)
+                                      : const Color(0xFF0F172A),
                                 ),
                               ),
                               Text(
                                 '${kategori.tagihanTerkait.length} transaksi · ${formatRupiah(kategori.nominal)}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF64748B),
+                                  color: isDark
+                                      ? const Color(0xFF94A3B8)
+                                      : const Color(0xFF64748B),
                                 ),
                               ),
                             ],
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: kategori.color.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(20),
@@ -375,7 +469,11 @@ class _StatistikScreenState extends State<StatistikScreen> {
                       ],
                     ),
                   ),
-                  Divider(height: 1, color: const Color(0xFFE2E8F0)),
+                  Divider(
+                      height: 1,
+                      color: isDark
+                          ? const Color(0xFF334155)
+                          : const Color(0xFFE2E8F0)),
                   // List transaksi
                   Expanded(
                     child: kategori.tagihanTerkait.isEmpty
@@ -383,50 +481,74 @@ class _StatistikScreenState extends State<StatistikScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(kategori.icon, size: 48, color: const Color(0xFFCBD5E1)),
+                                Icon(
+                                  kategori.icon,
+                                  size: 48,
+                                  color: isDark
+                                      ? const Color(0xFF475569)
+                                      : const Color(0xFFCBD5E1),
+                                ),
                                 const SizedBox(height: 12),
-                                const Text(
+                                Text(
                                   'Belum ada transaksi di kategori ini',
-                                  style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: isDark
+                                        ? const Color(0xFF94A3B8)
+                                        : const Color(0xFF64748B),
+                                  ),
                                 ),
                               ],
                             ),
                           )
                         : ListView.separated(
                             controller: scrollCtrl,
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 8),
                             itemCount: kategori.tagihanTerkait.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 8),
                             itemBuilder: (_, i) {
                               final t = kategori.tagihanTerkait[i];
                               return Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF8FAFC),
+                                  color: isDark
+                                      ? const Color(0xFF0F172A)
+                                      : const Color(0xFFF8FAFC),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? const Color(0xFF334155)
+                                        : const Color(0xFFE2E8F0),
+                                  ),
                                 ),
                                 child: Row(
                                   children: [
                                     Container(
                                       padding: const EdgeInsets.all(8),
                                       decoration: BoxDecoration(
-                                        color: kategori.color.withValues(alpha: 0.1),
+                                        color: kategori.color
+                                            .withValues(alpha: 0.1),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: Icon(kategori.icon, size: 16, color: kategori.color),
+                                      child: Icon(kategori.icon,
+                                          size: 16, color: kategori.color),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             t.judul,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,
-                                              color: Color(0xFF0F172A),
+                                              color: isDark
+                                                  ? const Color(0xFFF8FAFC)
+                                                  : const Color(0xFF0F172A),
                                             ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -468,14 +590,26 @@ class _StatistikScreenState extends State<StatistikScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final borderCol =
+        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final textPrimary = isDark ? const Color(0xFFF8FAFC) : _darkBg;
+    final textMuted =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
+
     return ValueListenableBuilder<KasRootState>(
       valueListenable: kasStore,
       builder: (context, rootState, _) {
         final g = rootState.grupAktif;
         final filteredTagihan = _filterTagihanPeriode(g.daftarTagihan);
-        final totalPengeluaranPeriode = _hitungTotalPengeluaranPeriode(g, filteredTagihan);
-        final totalPemasukanPeriode = _hitungTotalPemasukanPeriode(g);
-        final kategoriList = _hitungKategori(g, filteredTagihan, totalPengeluaranPeriode);
+        final totalPengeluaranPeriode =
+            _hitungTotalPengeluaranPeriode(g, filteredTagihan);
+        final kategoriList =
+            _hitungKategori(g, filteredTagihan, totalPengeluaranPeriode);
         final monthlySpending = _getMonthlySpending(g);
         final bulanLabels = _getBulanLabels();
         final totalKategori =
@@ -493,15 +627,15 @@ class _StatistikScreenState extends State<StatistikScreen> {
 
         final maxSpending =
             monthlySpending.isEmpty ? 100.0 : monthlySpending.reduce(max);
-        final chartMaxY = maxSpending > 0
-            ? (maxSpending * 1.3).ceilToDouble()
-            : 100.0;
-        final gridInterval = (chartMaxY / 4).clamp(10.0, double.infinity).ceilToDouble();
+        final chartMaxY =
+            maxSpending > 0 ? (maxSpending * 1.3).ceilToDouble() : 100.0;
+        final gridInterval =
+            (chartMaxY / 4).clamp(10.0, double.infinity).ceilToDouble();
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8FAFC),
+          backgroundColor: scaffoldBg,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFF8FAFC),
+            backgroundColor: scaffoldBg,
             elevation: 0,
             scrolledUnderElevation: 0,
             centerTitle: true,
@@ -509,64 +643,84 @@ class _StatistikScreenState extends State<StatistikScreen> {
             leading: (widget.onBack != null || Navigator.canPop(context))
                 ? Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: InkWell(
-                      onTap: () {
-                        if (widget.onBack != null) {
-                          widget.onBack!();
-                        } else if (Navigator.canPop(context)) {
-                          Navigator.pop(context);
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                    child: Semantics(
+                      button: true,
+                      label: 'Kembali',
+                      child: InkWell(
+                        onTap: () {
+                          if (widget.onBack != null) {
+                            widget.onBack!();
+                          } else if (Navigator.canPop(context)) {
+                            Navigator.pop(context);
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: cardBg,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: borderCol),
+                          ),
+                          child: Icon(Icons.arrow_back_rounded,
+                              color: textPrimary, size: 20),
                         ),
-                        child: const Icon(Icons.arrow_back_rounded, color: _darkBg, size: 20),
                       ),
                     ),
                   )
                 : null,
-            title: const Text(
-              'Statistik Pengeluaran',
-              style: TextStyle(
-                color: _darkBg,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
+            title: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'Statistik Pengeluaran',
+                style: TextStyle(
+                  color: textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
               ),
             ),
             actions: [
               Container(
-                margin: const EdgeInsets.only(right: 16),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                margin: const EdgeInsets.only(right: 12),
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
+                  maxWidth: 125,
                 ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _selectedPeriode,
-                    icon: const Icon(Icons.arrow_drop_down_rounded, color: _primaryGreen),
-                    style: const TextStyle(
-                      color: _darkBg,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: borderCol),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: _selectedPeriode,
+                      isDense: true,
+                      dropdownColor: cardBg,
+                      icon: Icon(Icons.arrow_drop_down_rounded,
+                          color: accentGreen),
+                      style: TextStyle(
+                        color: textPrimary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      items: _periodeList.map((String p) {
+                        return DropdownMenuItem<String>(
+                          value: p,
+                          child: Text(p),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setState(() => _selectedPeriode = val);
+                        }
+                      },
                     ),
-                    items: _periodeList.map((String p) {
-                      return DropdownMenuItem<String>(
-                        value: p,
-                        child: Text(p),
-                      );
-                    }).toList(),
-                    onChanged: (val) {
-                      if (val != null) {
-                        setState(() => _selectedPeriode = val);
-                      }
-                    },
                   ),
                 ),
               ),
@@ -584,7 +738,11 @@ class _StatistikScreenState extends State<StatistikScreen> {
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF064E3B), Color(0xFF047857), Color(0xFF0F766E)],
+                        colors: [
+                          Color(0xFF064E3B),
+                          Color(0xFF047857),
+                          Color(0xFF0F766E)
+                        ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -603,29 +761,37 @@ class _StatistikScreenState extends State<StatistikScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.2),
-                                    shape: BoxShape.circle,
+                            Flexible(
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.2),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(Icons.query_stats_rounded,
+                                        size: 16, color: Colors.white),
                                   ),
-                                  child: const Icon(Icons.query_stats_rounded, size: 16, color: Colors.white),
-                                ),
-                                const SizedBox(width: 8),
-                                const Text(
-                                  'Pelacak Pengeluaran',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                  const SizedBox(width: 8),
+                                  const Flexible(
+                                    child: Text(
+                                      'Pelacak Pengeluaran',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(12),
@@ -661,99 +827,53 @@ class _StatistikScreenState extends State<StatistikScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Sub Metric Badges: Row 1 (Pemasukan Kas & Saldo Kas)
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(14),
+                        // Sub Metric Badges: Row 1 (Saldo Kas Grup full-width)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF93C5FD),
+                                  shape: BoxShape.circle,
                                 ),
-                                child: Row(
+                                child: const Icon(
+                                    Icons.account_balance_wallet_outlined,
+                                    size: 14,
+                                    color: Color(0xFF1E3A8A)),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(6),
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFF6EE7B7),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(Icons.arrow_downward_rounded, size: 14, color: _primaryGreen),
+                                    const Text(
+                                      'Saldo Kas Grup',
+                                      style: TextStyle(
+                                          fontSize: 10, color: Colors.white70),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          const Text(
-                                            'Pemasukan Kas',
-                                            style: TextStyle(fontSize: 10, color: Colors.white70),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            formatRupiah(totalPemasukanPeriode),
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: Colors.white,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      formatRupiah(g.saldo),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(6),
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFF93C5FD),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(Icons.account_balance_wallet_outlined, size: 14, color: Color(0xFF1E3A8A)),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          const Text(
-                                            'Saldo Kas Grup',
-                                            style: TextStyle(fontSize: 10, color: Colors.white70),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            formatRupiah(g.saldo),
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: Colors.white,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 10),
 
@@ -775,16 +895,22 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                         color: Color(0xFF34D399),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(Icons.show_chart_rounded, size: 14, color: _primaryGreen),
+                                      child: const Icon(
+                                          Icons.show_chart_rounded,
+                                          size: 14,
+                                          color: _primaryGreen),
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           const Text(
                                             'Rata-rata/Bln',
-                                            style: TextStyle(fontSize: 10, color: Colors.white70),
+                                            style: TextStyle(
+                                                fontSize: 10,
+                                                color: Colors.white70),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
@@ -820,16 +946,20 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                         color: Color(0xFFFDE047),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(Icons.pie_chart_rounded, size: 14, color: Color(0xFF854D0E)),
+                                      child: const Icon(Icons.pie_chart_rounded,
+                                          size: 14, color: Color(0xFF854D0E)),
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           const Text(
                                             'Top Kategori',
-                                            style: TextStyle(fontSize: 10, color: Colors.white70),
+                                            style: TextStyle(
+                                                fontSize: 10,
+                                                color: Colors.white70),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
@@ -865,18 +995,23 @@ class _StatistikScreenState extends State<StatistikScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
+                          color: isDark
+                              ? const Color(0xFF064E3B)
+                              : const Color(0xFFDCFCE7),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.bar_chart_rounded, size: 16, color: _primaryGreen),
+                        child: Icon(Icons.bar_chart_rounded,
+                            size: 16, color: accentGreen),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Tren Pengeluaran 6 Bulan Terakhir',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: _darkBg,
+                      Expanded(
+                        child: Text(
+                          'Tren Pengeluaran 6 Bulan Terakhir',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -887,9 +1022,9 @@ class _StatistikScreenState extends State<StatistikScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(16, 22, 20, 16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: cardBg,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: borderCol),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.02),
@@ -910,10 +1045,13 @@ class _StatistikScreenState extends State<StatistikScreen> {
                               barTouchData: BarTouchData(
                                 enabled: true,
                                 touchTooltipData: BarTouchTooltipData(
-                                  getTooltipColor: (_) => const Color(0xFF0F172A),
-                                  getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                                  getTooltipColor: (_) =>
+                                      const Color(0xFF0F172A),
+                                  getTooltipItem:
+                                      (group, groupIndex, rod, rodIndex) {
                                     final bln = bulanLabels[group.x];
-                                    final val = formatRupiah((rod.toY * 1000).toInt());
+                                    final val =
+                                        formatRupiah((rod.toY * 1000).toInt());
                                     return BarTooltipItem(
                                       '$bln\n$val',
                                       const TextStyle(
@@ -927,17 +1065,22 @@ class _StatistikScreenState extends State<StatistikScreen> {
                               ),
                               titlesData: FlTitlesData(
                                 show: true,
-                                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                topTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false)),
+                                rightTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false)),
                                 leftTitles: AxisTitles(
                                   sideTitles: SideTitles(
                                     showTitles: true,
                                     reservedSize: 42,
                                     getTitlesWidget: (value, meta) {
-                                      if (value > 0 && (value % gridInterval).abs() < 1) {
+                                      if (value > 0 &&
+                                          (value % gridInterval).abs() < 1) {
                                         return Text(
                                           '${value.toInt()}k',
-                                          style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
+                                          style: const TextStyle(
+                                              fontSize: 10,
+                                              color: Color(0xFF94A3B8)),
                                         );
                                       }
                                       return const SizedBox();
@@ -949,16 +1092,23 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                     showTitles: true,
                                     getTitlesWidget: (value, meta) {
                                       final idx = value.toInt();
-                                      if (idx >= 0 && idx < bulanLabels.length) {
-                                        final isCurrent = idx == bulanLabels.length - 1;
+                                      if (idx >= 0 &&
+                                          idx < bulanLabels.length) {
+                                        final isCurrent =
+                                            idx == bulanLabels.length - 1;
                                         return Padding(
-                                          padding: const EdgeInsets.only(top: 8),
+                                          padding:
+                                              const EdgeInsets.only(top: 8),
                                           child: Text(
                                             bulanLabels[idx],
                                             style: TextStyle(
                                               fontSize: 11,
-                                              fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w500,
-                                              color: isCurrent ? _primaryGreen : const Color(0xFF64748B),
+                                              fontWeight: isCurrent
+                                                  ? FontWeight.w800
+                                                  : FontWeight.w500,
+                                              color: isCurrent
+                                                  ? accentGreen
+                                                  : textMuted,
                                             ),
                                           ),
                                         );
@@ -972,8 +1122,10 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                 show: true,
                                 drawVerticalLine: false,
                                 horizontalInterval: gridInterval,
-                                getDrawingHorizontalLine: (value) => const FlLine(
-                                  color: Color(0xFFF1F5F9),
+                                getDrawingHorizontalLine: (value) => FlLine(
+                                  color: isDark
+                                      ? const Color(0xFF334155)
+                                      : const Color(0xFFF1F5F9),
                                   strokeWidth: 1,
                                 ),
                               ),
@@ -981,15 +1133,20 @@ class _StatistikScreenState extends State<StatistikScreen> {
                               barGroups: List.generate(
                                 monthlySpending.length,
                                 (i) {
-                                  final isCurrent = i == monthlySpending.length - 1;
+                                  final isCurrent =
+                                      i == monthlySpending.length - 1;
                                   return BarChartGroupData(
                                     x: i,
                                     barRods: [
                                       BarChartRodData(
                                         toY: monthlySpending[i],
-                                        color: isCurrent ? _primaryGreen : const Color(0xFF6EE7B7),
+                                        color: isCurrent
+                                            ? _primaryGreen
+                                            : const Color(0xFF6EE7B7),
                                         width: 16,
-                                        borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                                        borderRadius:
+                                            const BorderRadius.vertical(
+                                                top: Radius.circular(8)),
                                       ),
                                     ],
                                   );
@@ -1001,7 +1158,7 @@ class _StatistikScreenState extends State<StatistikScreen> {
                         const SizedBox(height: 12),
                         const Center(
                           child: Text(
-                            '* Ketuk batang grafik untuk melihat rincian nominal',
+                            'Rincian nominal tersedia di batang grafik',
                             style: TextStyle(
                               fontSize: 11,
                               fontStyle: FontStyle.italic,
@@ -1021,18 +1178,28 @@ class _StatistikScreenState extends State<StatistikScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEF3C7),
+                          color: isDark
+                              ? const Color(0xFF451A03)
+                              : const Color(0xFFFEF3C7),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.pie_chart_rounded, size: 16, color: Color(0xFFB45309)),
+                        child: Icon(
+                          Icons.pie_chart_rounded,
+                          size: 16,
+                          color: isDark
+                              ? const Color(0xFFFCD34D)
+                              : const Color(0xFFB45309),
+                        ),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Proporsi Pengeluaran per Kategori',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: _darkBg,
+                      Expanded(
+                        child: Text(
+                          'Proporsi Pengeluaran per Kategori',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -1043,9 +1210,9 @@ class _StatistikScreenState extends State<StatistikScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: cardBg,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: borderCol),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.02),
@@ -1057,15 +1224,22 @@ class _StatistikScreenState extends State<StatistikScreen> {
                     child: Column(
                       children: [
                         if (totalKategori == 0)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 32),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 32),
                             child: Column(
                               children: [
-                                Icon(Icons.pie_chart_outline_rounded, size: 44, color: Color(0xFFCBD5E1)),
-                                SizedBox(height: 8),
+                                Icon(
+                                  Icons.pie_chart_outline_rounded,
+                                  size: 44,
+                                  color: isDark
+                                      ? const Color(0xFF475569)
+                                      : const Color(0xFFCBD5E1),
+                                ),
+                                const SizedBox(height: 8),
                                 Text(
                                   'Belum ada transaksi pengeluaran tercatat',
-                                  style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                                  style:
+                                      TextStyle(fontSize: 13, color: textMuted),
                                 ),
                               ],
                             ),
@@ -1079,15 +1253,20 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                 PieChart(
                                   PieChartData(
                                     pieTouchData: PieTouchData(
-                                      touchCallback: (FlTouchEvent event, pieTouchResponse) {
+                                      touchCallback: (FlTouchEvent event,
+                                          pieTouchResponse) {
                                         setState(() {
-                                          if (!event.isInterestedForInteractions ||
+                                          if (!event
+                                                  .isInterestedForInteractions ||
                                               pieTouchResponse == null ||
-                                              pieTouchResponse.touchedSection == null) {
+                                              pieTouchResponse.touchedSection ==
+                                                  null) {
                                             _touchedPieIndex = -1;
                                             return;
                                           }
-                                          _touchedPieIndex = pieTouchResponse.touchedSection!.touchedSectionIndex;
+                                          _touchedPieIndex = pieTouchResponse
+                                              .touchedSection!
+                                              .touchedSectionIndex;
                                         });
                                       },
                                     ),
@@ -1099,7 +1278,8 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                       (i) {
                                         final isTouched = i == _touchedPieIndex;
                                         final k = kategoriList[i];
-                                        final double radius = isTouched ? 60 : 52;
+                                        final double radius =
+                                            isTouched ? 60 : 52;
 
                                         if (k.nominal == 0) {
                                           return PieChartSectionData(
@@ -1110,19 +1290,23 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                         }
 
                                         // Sembunyikan label jika persentase < 7% agar tidak bertumpuk (Poin 54)
-                                        final tampilLabel = isTouched || k.persentase >= 7;
+                                        final tampilLabel =
+                                            isTouched || k.persentase >= 7;
                                         return PieChartSectionData(
                                           color: k.color,
                                           value: k.persentase,
                                           showTitle: tampilLabel,
-                                          title: '${k.persentase.toStringAsFixed(0)}%',
+                                          title:
+                                              '${k.persentase.toStringAsFixed(0)}%',
                                           radius: radius,
                                           titleStyle: TextStyle(
                                             fontSize: isTouched ? 13 : 10,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.white,
                                             shadows: const [
-                                              Shadow(blurRadius: 2, color: Colors.black26),
+                                              Shadow(
+                                                  blurRadius: 2,
+                                                  color: Colors.black26),
                                             ],
                                           ),
                                           titlePositionPercentageOffset: 0.6,
@@ -1132,14 +1316,16 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                   ),
                                 ),
                                 // Center label: tampilkan kategori yang di-touch atau total (Poin 54)
-                                if (_touchedPieIndex >= 0 && _touchedPieIndex < kategoriList.length)
+                                if (_touchedPieIndex >= 0 &&
+                                    _touchedPieIndex < kategoriList.length)
                                   Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
                                         kategoriList[_touchedPieIndex].icon,
                                         size: 18,
-                                        color: kategoriList[_touchedPieIndex].color,
+                                        color: kategoriList[_touchedPieIndex]
+                                            .color,
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
@@ -1147,7 +1333,8 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                         style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w800,
-                                          color: kategoriList[_touchedPieIndex].color,
+                                          color: kategoriList[_touchedPieIndex]
+                                              .color,
                                         ),
                                       ),
                                     ],
@@ -1156,14 +1343,15 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                   Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.pie_chart_rounded, size: 18, color: Color(0xFF94A3B8)),
+                                      const Icon(Icons.pie_chart_rounded,
+                                          size: 18, color: Color(0xFF94A3B8)),
                                       const SizedBox(height: 2),
                                       Text(
                                         formatRupiah(totalKategori),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700,
-                                          color: Color(0xFF64748B),
+                                          color: textMuted,
                                         ),
                                       ),
                                     ],
@@ -1177,14 +1365,16 @@ class _StatistikScreenState extends State<StatistikScreen> {
                         // Breakdown Items — tappable drill-down (Poin 53)
                         Column(
                           children: kategoriList.map((k) {
-                            final bisa = k.nominal > 0 || k.tagihanTerkait.isNotEmpty;
+                            final bisa =
+                                k.nominal > 0 || k.tagihanTerkait.isNotEmpty;
                             return InkWell(
                               onTap: bisa
                                   ? () => _tampilkanDrillDown(context, k)
                                   : null,
                               borderRadius: BorderRadius.circular(10),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 7, horizontal: 4),
                                 child: Row(
                                   children: [
                                     Container(
@@ -1199,29 +1389,43 @@ class _StatistikScreenState extends State<StatistikScreen> {
                                     Icon(k.icon, size: 16, color: k.color),
                                     const SizedBox(width: 8),
                                     Expanded(
+                                      flex: 3,
                                       child: Text(
                                         k.nama,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: _darkBg,
+                                          color: textPrimary,
                                         ),
                                       ),
                                     ),
-                                    Text(
-                                      formatRupiah(k.nominal),
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: _darkBg,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '(${k.persentase.toStringAsFixed(0)}%)',
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        color: Color(0xFF94A3B8),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      flex: 2,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerRight,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Text(
+                                              formatRupiah(k.nominal),
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w700,
+                                                color: textPrimary,
+                                              ),
+                                            ),
+                                            Text(
+                                              '(${k.persentase.toStringAsFixed(0)}%)',
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                color: Color(0xFF94A3B8),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                     if (bisa) ...[
@@ -1261,18 +1465,28 @@ class _StatistikScreenState extends State<StatistikScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE0E7FF),
+                          color: isDark
+                              ? const Color(0xFF1E1B4B)
+                              : const Color(0xFFE0E7FF),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.people_outline_rounded, size: 16, color: Color(0xFF4338CA)),
+                        child: Icon(
+                          Icons.people_outline_rounded,
+                          size: 16,
+                          color: isDark
+                              ? const Color(0xFFA5B4FC)
+                              : const Color(0xFF4338CA),
+                        ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'Status Iuran Anggota (${g.anggota.length})',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: _darkBg,
+                      Expanded(
+                        child: Text(
+                          'Status Iuran Anggota (${g.anggota.length})',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -1281,9 +1495,9 @@ class _StatistikScreenState extends State<StatistikScreen> {
 
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: cardBg,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: borderCol),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.02),
@@ -1296,14 +1510,21 @@ class _StatistikScreenState extends State<StatistikScreen> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: g.anggota.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                      separatorBuilder: (_, __) => Divider(
+                        height: 1,
+                        color: isDark
+                            ? const Color(0xFF334155)
+                            : const Color(0xFFF1F5F9),
+                      ),
                       itemBuilder: (context, index) {
                         final a = g.anggota[index];
-                        final isTidakAda = a.status == StatusBayar.tidakAdaTagihan;
+                        final isTidakAda =
+                            a.status == StatusBayar.tidakAdaTagihan;
                         final isLunas = a.status == StatusBayar.lunas;
 
                         return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 4),
                           leading: CircleAvatar(
                             radius: 18,
                             backgroundColor: a.avatarColor,
@@ -1318,10 +1539,10 @@ class _StatistikScreenState extends State<StatistikScreen> {
                           ),
                           title: Text(
                             a.nama,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: _darkBg,
+                              color: textPrimary,
                             ),
                           ),
                           subtitle: Text(
@@ -1333,32 +1554,49 @@ class _StatistikScreenState extends State<StatistikScreen> {
                             style: TextStyle(
                               fontSize: 12,
                               color: isTidakAda
-                                  ? const Color(0xFF64748B)
+                                  ? textMuted
                                   : isLunas
-                                      ? const Color(0xFF15803D)
-                                      : const Color(0xFFB45309),
+                                      ? (isDark
+                                          ? const Color(0xFF6EE7B7)
+                                          : const Color(0xFF15803D))
+                                      : (isDark
+                                          ? const Color(0xFFFCD34D)
+                                          : const Color(0xFFB45309)),
                             ),
                           ),
                           trailing: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                               color: isTidakAda
-                                  ? const Color(0xFFF1F5F9)
+                                  ? (isDark
+                                      ? const Color(0xFF334155)
+                                      : const Color(0xFFF1F5F9))
                                   : isLunas
-                                      ? const Color(0xFFDCFCE7)
-                                      : const Color(0xFFFEF3C7),
+                                      ? (isDark
+                                          ? const Color(0xFF064E3B)
+                                          : const Color(0xFFDCFCE7))
+                                      : (isDark
+                                          ? const Color(0xFF451A03)
+                                          : const Color(0xFFFEF3C7)),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              isTidakAda ? 'Bebas Tagihan' : (isLunas ? 'Lunas' : 'Belum Bayar'),
+                              isTidakAda
+                                  ? 'Bebas Tagihan'
+                                  : (isLunas ? 'Lunas' : 'Belum Bayar'),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: isTidakAda
-                                    ? const Color(0xFF64748B)
+                                    ? textMuted
                                     : isLunas
-                                        ? const Color(0xFF15803D)
-                                        : const Color(0xFFB45309),
+                                        ? (isDark
+                                            ? const Color(0xFF6EE7B7)
+                                            : const Color(0xFF15803D))
+                                        : (isDark
+                                            ? const Color(0xFFFCD34D)
+                                            : const Color(0xFFB45309)),
                               ),
                             ),
                           ),

@@ -50,6 +50,15 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final textPrimary =
+        isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final textMuted =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
+
     return ValueListenableBuilder<KasRootState>(
       valueListenable: kasStore,
       builder: (context, rootState, _) {
@@ -60,41 +69,49 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
         final unreadCount = kasStore.jumlahNotifikasiBelumDibaca;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFFAFAFA),
+          backgroundColor: scaffoldBg,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFFAFAFA),
+            backgroundColor: scaffoldBg,
             elevation: 0,
             scrolledUnderElevation: 0,
-            title: Row(
-              children: [
-                const Text(
-                  'Pusat Notifikasi',
-                  style: TextStyle(
-                    color: Color(0xFF111827),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (unreadCount > 0) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFDCFCE7),
-                      borderRadius: BorderRadius.circular(12),
+            iconTheme: IconThemeData(color: textPrimary),
+            title: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                children: [
+                  Text(
+                    'Pusat Notifikasi',
+                    style: TextStyle(
+                      color: textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
                     ),
-                    child: Text(
-                      '$unreadCount baru',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: _primaryGreen,
+                  ),
+                  if (unreadCount > 0) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF064E3B)
+                            : const Color(0xFFDCFCE7),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '$unreadCount baru',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color:
+                              isDark ? const Color(0xFF6EE7B7) : _primaryGreen,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
             actions: [
               if (unreadCount > 0)
@@ -114,7 +131,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor: _primaryGreen,
+                    foregroundColor: accentGreen,
                   ),
                 ),
             ],
@@ -191,10 +208,10 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                                       top: 12, bottom: 8, left: 4),
                                   child: Text(
                                     timelineKey,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF6B7280),
+                                      color: textMuted,
                                       letterSpacing: 0.3,
                                     ),
                                   ),
@@ -216,19 +233,25 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
   }
 
   Widget _buildFilterChip(String label, int index, int count) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
     final isSelected = _selectedFilter == index;
     return ChoiceChip(
       label: Text(count > 0 ? '$label ($count)' : label),
       selected: isSelected,
-      selectedColor: const Color(0xFFDCFCE7),
-      backgroundColor: Colors.white,
+      selectedColor: isDark ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7),
+      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       labelStyle: TextStyle(
         fontSize: 12,
         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-        color: isSelected ? _primaryGreen : const Color(0xFF4B5563),
+        color: isSelected
+            ? (isDark ? const Color(0xFF6EE7B7) : _primaryGreen)
+            : (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF4B5563)),
       ),
       side: BorderSide(
-        color: isSelected ? _primaryGreen : const Color(0xFFE5E7EB),
+        color: isSelected
+            ? accentGreen
+            : (isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB)),
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       onSelected: (_) {
@@ -238,9 +261,11 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
   }
 
   Widget _buildNotifikasiCard(BuildContext context, NotifikasiItem item) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
     final iconData = _getIconForType(item.tipe);
-    final iconColor = _getColorForType(item.tipe);
-    final iconBg = _getBgColorForType(item.tipe);
+    final iconColor = _getColorForType(item.tipe, isDark: isDark);
+    final iconBg = _getBgColorForType(item.tipe, isDark: isDark);
 
     return InkWell(
       onTap: () {
@@ -251,226 +276,248 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
       borderRadius: BorderRadius.circular(14),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: item.isDibaca ? Colors.white : const Color(0xFFF0FDF4),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
           color: item.isDibaca
-              ? const Color(0xFFE5E7EB)
-              : const Color(0xFF86EFAC),
-          width: item.isDibaca ? 1 : 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+              ? (isDark ? const Color(0xFF1E293B) : Colors.white)
+              : (isDark ? const Color(0xFF052E16) : const Color(0xFFF0FDF4)),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: item.isDibaca
+                ? (isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB))
+                : (isDark ? const Color(0xFF166534) : const Color(0xFF86EFAC)),
+            width: item.isDibaca ? 1 : 1.2,
           ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Icon Box
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: iconBg,
-              shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
             ),
-            child: Icon(iconData, size: 20, color: iconColor),
-          ),
-          const SizedBox(width: 12),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Icon Box
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: iconBg,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(iconData, size: 20, color: iconColor),
+            ),
+            const SizedBox(width: 12),
 
-          // Content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        item.judul,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: item.isDibaca
-                              ? FontWeight.w600
-                              : FontWeight.w700,
-                          color: const Color(0xFF111827),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (!item.isDibaca)
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: _primaryGreen,
-                          shape: BoxShape.circle,
+            // Content
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          item.judul,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: item.isDibaca
+                                ? FontWeight.w600
+                                : FontWeight.w700,
+                            color: isDark
+                                ? const Color(0xFFF8FAFC)
+                                : const Color(0xFF111827),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  item.pesan,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: Color(0xFF4B5563),
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // Footer: Timestamp + Action Button
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      item.waktuDinamis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF9CA3AF),
-                      ),
-                    ),
-                    if (item.tipe == TipeNotifikasi.buktiPembayaran)
-                      InkWell(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  const KonfirmasiPembayaranScreen(),
-                            ),
-                          );
-                        },
-                        borderRadius: BorderRadius.circular(6),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          child: Row(
-                            children: [
-                              Text(
-                                'Periksa',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: _primaryGreen,
-                                ),
-                              ),
-                              SizedBox(width: 2),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                size: 16,
-                                color: _primaryGreen,
-                              ),
-                            ],
+                      if (!item.isDibaca)
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: accentGreen,
+                            shape: BoxShape.circle,
                           ),
                         ),
-                      )
-                    else if (item.tipe == TipeNotifikasi.tagihanBaru)
-                      Builder(
-                        builder: (context) {
-                          final me = kasStore.currentAnggota;
-                          final isMenunggu = me?.status == StatusBayar.menunggu;
-                          final isBelum = me != null && me.status == StatusBayar.belum && me.tagihan > 0;
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    item.pesan,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: isDark
+                          ? const Color(0xFFCBD5E1)
+                          : const Color(0xFF4B5563),
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
 
-                          if (isMenunggu) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFEF3C7),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'Menunggu',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFFB45309),
-                                ),
+                  // Footer: Timestamp + Action Button
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          item.waktuDinamis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF6B7280),
+                          ),
+                        ),
+                      ),
+                      if (item.tipe == TipeNotifikasi.buktiPembayaran)
+                        InkWell(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const KonfirmasiPembayaranScreen(),
                               ),
                             );
-                          }
-
-                          if (!isBelum) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFDCFCE7),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'Lunas',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF15803D),
+                          },
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            child: Row(
+                              children: [
+                                Text(
+                                  'Periksa',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: accentGreen,
+                                  ),
                                 ),
-                              ),
-                            );
-                          }
+                                const SizedBox(width: 2),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 16,
+                                  color: accentGreen,
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else if (item.tipe == TipeNotifikasi.tagihanBaru)
+                        Builder(
+                          builder: (context) {
+                            final me = kasStore.currentAnggota;
+                            final isMenunggu =
+                                me?.status == StatusBayar.menunggu;
+                            final isBelum = me != null &&
+                                me.status == StatusBayar.belum &&
+                                me.tagihan > 0;
 
-                          return InkWell(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const BayarTagihanScreen(),
+                            if (isMenunggu) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0xFF451A03)
+                                      : const Color(0xFFFEF3C7),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  'Menunggu',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark
+                                        ? const Color(0xFFFCD34D)
+                                        : const Color(0xFFB45309),
+                                  ),
                                 ),
                               );
-                            },
-                            borderRadius: BorderRadius.circular(6),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    'Bayar',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: _primaryGreen,
+                            }
+
+                            if (!isBelum) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0xFF064E3B)
+                                      : const Color(0xFFDCFCE7),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  'Lunas',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark
+                                        ? const Color(0xFF6EE7B7)
+                                        : const Color(0xFF15803D),
+                                  ),
+                                ),
+                              );
+                            }
+
+                            return InkWell(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const BayarTagihanScreen(),
+                                  ),
+                                );
+                              },
+                              borderRadius: BorderRadius.circular(6),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      'Bayar',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: accentGreen,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(width: 2),
-                                  Icon(
-                                    Icons.chevron_right_rounded,
-                                    size: 16,
-                                    color: _primaryGreen,
-                                  ),
-                                ],
+                                    const SizedBox(width: 2),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 16,
+                                      color: accentGreen,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                  ],
-                ),
-              ],
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 
   Widget _buildEmptyState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF3F4F6),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF3F4F6),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -480,18 +527,21 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Tidak ada notifikasi',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF111827),
+              color: isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827),
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Semua aktivitas grup kamu akan muncul di sini.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+            style: TextStyle(
+              fontSize: 13,
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
+            ),
           ),
         ],
       ),
@@ -515,7 +565,23 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
     }
   }
 
-  Color _getColorForType(TipeNotifikasi tipe) {
+  Color _getColorForType(TipeNotifikasi tipe, {bool isDark = false}) {
+    if (isDark) {
+      switch (tipe) {
+        case TipeNotifikasi.buktiPembayaran:
+          return const Color(0xFFFCD34D);
+        case TipeNotifikasi.konfirmasiLunas:
+          return const Color(0xFF6EE7B7);
+        case TipeNotifikasi.konfirmasiTolak:
+          return const Color(0xFFFCA5A5);
+        case TipeNotifikasi.tagihanBaru:
+          return const Color(0xFF34D399);
+        case TipeNotifikasi.anggotaBaru:
+          return const Color(0xFF93C5FD);
+        case TipeNotifikasi.pengingatWa:
+          return const Color(0xFF6EE7B7);
+      }
+    }
     switch (tipe) {
       case TipeNotifikasi.buktiPembayaran:
         return const Color(0xFFB45309);
@@ -532,7 +598,23 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
     }
   }
 
-  Color _getBgColorForType(TipeNotifikasi tipe) {
+  Color _getBgColorForType(TipeNotifikasi tipe, {bool isDark = false}) {
+    if (isDark) {
+      switch (tipe) {
+        case TipeNotifikasi.buktiPembayaran:
+          return const Color(0xFF451A03);
+        case TipeNotifikasi.konfirmasiLunas:
+          return const Color(0xFF064E3B);
+        case TipeNotifikasi.konfirmasiTolak:
+          return const Color(0xFF450A0A);
+        case TipeNotifikasi.tagihanBaru:
+          return const Color(0xFF064E3B);
+        case TipeNotifikasi.anggotaBaru:
+          return const Color(0xFF1E3A8A);
+        case TipeNotifikasi.pengingatWa:
+          return const Color(0xFF064E3B);
+      }
+    }
     switch (tipe) {
       case TipeNotifikasi.buktiPembayaran:
         return const Color(0xFFFEF3C7);

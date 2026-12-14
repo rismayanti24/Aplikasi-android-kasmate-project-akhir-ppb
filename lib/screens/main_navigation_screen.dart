@@ -24,7 +24,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     _pages = [
       const HomeScreen(),
       StatistikScreen(onBack: () => setState(() => _currentIndex = 0)),
-      const SizedBox.shrink(), // Index 2 dialihkan untuk membuka BuatTagihanScreen
+      const SizedBox
+          .shrink(), // Index 2 dialihkan untuk membuka BuatTagihanScreen
       const NotifikasiScreen(),
       const ProfilScreen(),
     ];
@@ -44,8 +45,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final navBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final navBorder =
+        isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB);
+    final selectedColor =
+        isDark ? const Color(0xFF34D399) : const Color(0xFF074E3B);
+    final unselectedColor =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: bgColor,
       body: _pages[_currentIndex],
       bottomNavigationBar: ValueListenableBuilder<KasRootState>(
         valueListenable: kasStore,
@@ -53,17 +64,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           final unreadCount = kasStore.jumlahNotifikasiBelumDibaca;
 
           return Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
+            decoration: BoxDecoration(
+              color: navBg,
+              border: Border(top: BorderSide(color: navBorder)),
             ),
             child: BottomNavigationBar(
               currentIndex: _currentIndex,
               onTap: _onTabTapped,
               type: BottomNavigationBarType.fixed,
-              backgroundColor: Colors.white,
-              selectedItemColor: const Color(0xFF074E3B),
-              unselectedItemColor: const Color(0xFF6B7280),
+              backgroundColor: navBg,
+              selectedItemColor: selectedColor,
+              unselectedItemColor: unselectedColor,
               showSelectedLabels: false,
               showUnselectedLabels: false,
               elevation: 0,
