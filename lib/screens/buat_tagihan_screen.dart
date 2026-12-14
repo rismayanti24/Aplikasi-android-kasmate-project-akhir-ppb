@@ -1,4 +1,3 @@
-
 import 'scan_struk_screen.dart';
 import '../utils/hitung_tagihan.dart';
 import 'package:flutter/material.dart';
@@ -30,8 +29,18 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
 
   String _namaBulan(int month) {
     const bulan = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des'
     ];
     if (month >= 1 && month <= 12) return bulan[month - 1];
     return '';
@@ -39,6 +48,7 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
 
   final List<ItemBelanja> _items = [];
   final Set<String> _anggotaTerpilih = {};
+  final Map<String, TextEditingController> _customNominalControllers = {};
 
   static const Color _primaryGreen = Color(0xFF074E3B);
 
@@ -76,11 +86,65 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
     _pajakPersenController.dispose();
     _diskonController.dispose();
     _biayaLayananController.dispose();
+    for (final ctrl in _customNominalControllers.values) {
+      ctrl.dispose();
+    }
     super.dispose();
+  }
+
+  TextEditingController _customControllerFor(String anggotaId) {
+    return _customNominalControllers.putIfAbsent(
+      anggotaId,
+      () => TextEditingController(),
+    );
+  }
+
+  Map<String, int> _customPorsiDariInput(List<AnggotaKas> anggotaBagi) {
+    final hasil = <String, int>{};
+    for (final anggota in anggotaBagi) {
+      final ctrl = _customNominalControllers[anggota.id];
+      hasil[anggota.id] = ctrl == null ? 0 : _parseHarga(ctrl.text);
+    }
+    return hasil;
+  }
+
+  int _totalCustomDariInput(List<AnggotaKas> anggotaBagi) {
+    return _customPorsiDariInput(anggotaBagi)
+        .values
+        .fold<int>(0, (sum, v) => sum + v);
+  }
+
+  void _bersihkanNominalPenalang() {
+    if (_sumberDanaIndex == 1 && _penalangiId != null) {
+      _customNominalControllers[_penalangiId!]?.clear();
+    }
   }
 
   int _parseHarga(String text) {
     return parseNominal(text);
+  }
+
+  List<AnggotaKas> _anggotaUntukDibagi(GrupKas grup) {
+    if (_sumberDanaIndex == 1 && _penalangiId != null) {
+      return grup.anggota.where((a) => a.id != _penalangiId).toList();
+    }
+    return grup.anggota;
+  }
+
+  List<String> _targetIdsUntukBagi(GrupKas grup) {
+    final kandidat = _anggotaUntukDibagi(grup);
+    if (_bagiKeIndex == 0) {
+      return kandidat.map((a) => a.id).toList();
+    }
+    if (_bagiKeIndex == 2) {
+      final custom = _customPorsiDariInput(kandidat);
+      return kandidat
+          .where((a) => (custom[a.id] ?? 0) > 0)
+          .map((a) => a.id)
+          .toList();
+    }
+    final kandidatIds = kandidat.map((a) => a.id).toSet();
+    return _anggotaTerpilih.where(kandidatIds.contains).toList();
   }
 
   List<ItemBelanja> get _semuaItemAktif {
@@ -106,9 +170,8 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
   int get _subtotal =>
       _semuaItemAktif.fold<int>(0, (sum, item) => sum + item.harga);
   RincianTagihan? get _rincian {
-    final persen = _pakaiPajak
-        ? parsePersenPajak(_pajakPersenController.text)
-        : 0.0;
+    final persen =
+        _pakaiPajak ? parsePersenPajak(_pajakPersenController.text) : 0.0;
     if (persen == null) return null;
     try {
       return RincianTagihan.hitung(
@@ -190,7 +253,19 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
       return;
     }
 
-    if (_bagiKeIndex == 1 && _anggotaTerpilih.isEmpty) {
+    final grup = kasStore.grupAktif;
+    final anggotaBagi = _anggotaUntukDibagi(grup);
+    if (_sumberDanaIndex == 1 && anggotaBagi.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak ada anggota lain selain penalang untuk ditagih'),
+        ),
+      );
+      return;
+    }
+
+    final targetIds = _targetIdsUntukBagi(grup);
+    if (_bagiKeIndex == 1 && targetIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Pilih minimal 1 anggota yang ditagih'),
@@ -208,13 +283,38 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
       return;
     }
 
+    Map<String, int>? customPorsi;
+    if (_bagiKeIndex == 2) {
+      customPorsi = _customPorsiDariInput(anggotaBagi);
+      final totalCustom = customPorsi.values.fold<int>(0, (sum, v) => sum + v);
+      if (targetIds.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Isi nominal minimal 1 anggota pada mode Custom'),
+          ),
+        );
+        return;
+      }
+      if (totalCustom != rincian.total) {
+        final selisih = rincian.total - totalCustom;
+        final infoSelisih = selisih > 0
+            ? 'kurang ${formatRupiah(selisih)}'
+            : 'lebih ${formatRupiah(-selisih)}';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Total pembagian custom belum cocok ($infoSelisih)',
+            ),
+            backgroundColor: const Color(0xFFDC2626),
+          ),
+        );
+        return;
+      }
+    }
+
     final judulFinal = _judulController.text.trim().isEmpty
         ? daftarFinal.first.nama
         : _judulController.text.trim();
-
-    final targetIds = _bagiKeIndex == 0
-        ? kasStore.grupAktif.anggota.map((e) => e.id).toList()
-        : _anggotaTerpilih.toList();
 
     final sumberDana = _sumberDanaIndex == 0 ? 'Kas grup' : 'Dana pribadi';
 
@@ -242,12 +342,14 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
       diskon: rincian.diskon,
       biayaLayanan: rincian.biayaLayanan,
       jatuhTempo: _jatuhTempo,
+      customPorsiAnggota: _bagiKeIndex == 2 ? customPorsi : null,
     );
 
     if (!sukses) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Gagal membuat tagihan: Saldo kas grup tidak mencukupi!'),
+          content:
+              Text('Gagal membuat tagihan: Saldo kas grup tidak mencukupi!'),
           backgroundColor: Color(0xFFDC2626),
         ),
       );
@@ -266,13 +368,32 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final inputInnerBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final borderCol =
+        isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB);
+    final textPrimary =
+        isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final textLabel =
+        isDark ? const Color(0xFFCBD5E1) : const Color(0xFF374151);
+    final textMuted =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
+
     if (!kasStore.value.adaGrup) {
       return Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: scaffoldBg,
         appBar: AppBar(
-          backgroundColor: const Color(0xFFFAFAFA),
+          backgroundColor: scaffoldBg,
           elevation: 0,
-          title: const Text('Catat Pengeluaran', style: TextStyle(color: Color(0xFF111827), fontWeight: FontWeight.w700)),
+          iconTheme: IconThemeData(color: textPrimary),
+          title: Text('Catat Pengeluaran',
+              style:
+                  TextStyle(color: textPrimary, fontWeight: FontWeight.w700)),
         ),
         body: Center(
           child: Padding(
@@ -280,15 +401,28 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.receipt_long_outlined, size: 64, color: Color(0xFF9CA3AF)),
+                const Icon(Icons.receipt_long_outlined,
+                    size: 64, color: Color(0xFF9CA3AF)),
                 const SizedBox(height: 16),
-                const Text('Belum Ada Grup', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                Text('Belum Ada Grup',
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: textPrimary)),
                 const SizedBox(height: 8),
-                const Text('Buat grup terlebih dahulu untuk mulai mencatat pengeluaran & split bill bersama teman.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF6B7280))),
+                Text(
+                    'Buat grup terlebih dahulu untuk mulai mencatat pengeluaran & split bill bersama teman.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: textMuted)),
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: _primaryGreen, foregroundColor: Colors.white),
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BuatGrupScreen())),
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: _primaryGreen,
+                      foregroundColor: Colors.white),
+                  onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const BuatGrupScreen())),
                   child: const Text('Buat Grup Sekarang'),
                 ),
               ],
@@ -300,20 +434,21 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
 
     final grup = kasStore.grupAktif;
     final semuaAnggota = grup.anggota;
+    final anggotaBagi = _anggotaUntukDibagi(grup);
     final isPatungan = grup.tipeGrup == 'patungan';
     final me = kasStore.currentAnggota;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: scaffoldBg,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF111827)),
-        title: const Text(
+        iconTheme: IconThemeData(color: textPrimary),
+        title: Text(
           'Catat pengeluaran',
           style: TextStyle(
-            color: Color(0xFF111827),
+            color: textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -326,12 +461,12 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Judul pengeluaran',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
+                  color: textLabel,
                 ),
               ),
               const SizedBox(height: 8),
@@ -341,33 +476,32 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                 decoration: InputDecoration(
                   hintText: 'Contoh: Belanja dapur, Galon, Token listrik',
                   hintStyle: const TextStyle(
-                    color: Color(0xFF9CA3AF),
+                    color: Color(0xFF6B7280),
                     fontSize: 14,
                   ),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: cardBg,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderSide: BorderSide(color: borderCol),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide:
-                        const BorderSide(color: _primaryGreen, width: 1.5),
+                    borderSide: BorderSide(color: accentGreen, width: 1.5),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Batas Pembayaran (Jatuh Tempo)',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
+                  color: textLabel,
                 ),
               ),
               const SizedBox(height: 8),
@@ -376,7 +510,8 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                   final picked = await showDatePicker(
                     context: context,
                     initialDate: _jatuhTempo,
-                    firstDate: DateTime.now().subtract(const Duration(days: 30)),
+                    firstDate:
+                        DateTime.now().subtract(const Duration(days: 30)),
                     lastDate: DateTime.now().add(const Duration(days: 365)),
                   );
                   if (picked != null) {
@@ -385,31 +520,38 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                 },
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: borderCol),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.event_note_rounded, size: 20, color: _primaryGreen),
+                      Icon(Icons.event_note_rounded,
+                          size: 20, color: accentGreen),
                       const SizedBox(width: 10),
-                      Text(
-                        '${_jatuhTempo.day} ${_namaBulan(_jatuhTempo.month)} ${_jatuhTempo.year}',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111827),
+                      Expanded(
+                        child: Text(
+                          '${_jatuhTempo.day} ${_namaBulan(_jatuhTempo.month)} ${_jatuhTempo.year}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: textPrimary,
+                          ),
                         ),
                       ),
-                      const Spacer(),
-                      const Text(
-                        'Pilih Tanggal',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: _primaryGreen,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Pilih Tanggal',
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: accentGreen,
+                          ),
                         ),
                       ),
                     ],
@@ -417,22 +559,26 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Sumber dana',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
+                  color: textLabel,
                 ),
               ),
               const SizedBox(height: 8),
               if (!isPatungan) ...[
                 _buildSumberDanaOption(
                   title: 'Ambil dari Kas Bersama',
-                  subtitle: 'Sisa saldo: ${formatRupiah(grup.saldo)} • Pakai uang kas',
+                  subtitle:
+                      'Sisa saldo: ${formatRupiah(grup.saldo)} • Pakai uang kas',
                   icon: Icons.account_balance_wallet_outlined,
                   isSelected: _sumberDanaIndex == 0,
-                  onTap: () => setState(() => _sumberDanaIndex = 0),
+                  onTap: () => setState(() {
+                    _sumberDanaIndex = 0;
+                    _bersihkanNominalPenalang();
+                  }),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -441,25 +587,50 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                 subtitle: 'Anggota lain bayar balik ke dia',
                 icon: Icons.person_outline_rounded,
                 isSelected: _sumberDanaIndex == 1,
-                onTap: () => setState(() => _sumberDanaIndex = 1),
+                onTap: () => setState(() {
+                  _sumberDanaIndex = 1;
+                  _bersihkanNominalPenalang();
+                }),
               ),
-              if (!isPatungan && _sumberDanaIndex == 0 && _total > grup.saldo && _total > 0) ...[
+              if (!isPatungan &&
+                  _sumberDanaIndex == 0 &&
+                  _total > grup.saldo &&
+                  _total > 0) ...[
                 const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEE2E2),
+                    color: isDark
+                        ? const Color(0xFF450A0A)
+                        : const Color(0xFFFEE2E2),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFFECACA)),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFF991B1B)
+                          : const Color(0xFFFECACA),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded, size: 18, color: Color(0xFFDC2626)),
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        size: 18,
+                        color: isDark
+                            ? const Color(0xFFFCA5A5)
+                            : const Color(0xFFDC2626),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Saldo kas tidak cukup (${formatRupiah(grup.saldo)}). Total tagihan ${formatRupiah(_total)}. Pilih talangan atau kurangi nominal.',
-                          style: const TextStyle(fontSize: 12, color: Color(0xFFDC2626), fontWeight: FontWeight.w500),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark
+                                ? const Color(0xFFFCA5A5)
+                                : const Color(0xFFDC2626),
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -467,25 +638,25 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                 ),
               ],
               if (isPatungan)
-                const Padding(
-                  padding: EdgeInsets.only(top: 6, left: 4),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, left: 4),
                   child: Text(
                     '* Grup patungan tidak memiliki kas bersama, pengeluaran ditalangi anggota.',
                     style: TextStyle(
                       fontSize: 11,
                       fontStyle: FontStyle.italic,
-                      color: Color(0xFF6B7280),
+                      color: textMuted,
                     ),
                   ),
                 ),
               if (_sumberDanaIndex == 1) ...[
                 const SizedBox(height: 14),
-                const Text(
+                Text(
                   'Ditalangi oleh',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF374151),
+                    color: textLabel,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -524,24 +695,27 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                       ),
                       label: Text(label),
                       selected: isSelected,
-                      selectedColor: const Color(0xFFDCFCE7),
-                      backgroundColor: Colors.white,
+                      selectedColor: isDark
+                          ? const Color(0xFF064E3B)
+                          : const Color(0xFFDCFCE7),
+                      backgroundColor: cardBg,
                       labelStyle: TextStyle(
                         fontSize: 13,
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected
-                            ? _primaryGreen
-                            : const Color(0xFF374151),
+                            ? (isDark ? const Color(0xFF6EE7B7) : _primaryGreen)
+                            : textLabel,
                       ),
                       side: BorderSide(
-                        color: isSelected
-                            ? _primaryGreen
-                            : const Color(0xFFE5E7EB),
+                        color: isSelected ? accentGreen : borderCol,
                       ),
                       onSelected: (val) {
                         if (val) {
-                          setState(() => _penalangiId = anggota.id);
+                          setState(() {
+                            _penalangiId = anggota.id;
+                            _bersihkanNominalPenalang();
+                          });
                         }
                       },
                     );
@@ -552,43 +726,52 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: borderCol),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Rincian pengeluaran',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF111827),
-                          ),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: _bukaScanStruk,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: _primaryGreen,
-                            side: const BorderSide(color: _primaryGreen),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          Text(
+                            'Rincian pengeluaran',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: textPrimary,
                             ),
                           ),
-                          icon: const Icon(Icons.document_scanner_outlined, size: 15),
-                          label: const Text(
-                            'Scan Struk OCR',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                          OutlinedButton.icon(
+                            onPressed: _bukaScanStruk,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: accentGreen,
+                              side: BorderSide(color: accentGreen),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            icon: const Icon(Icons.document_scanner_outlined,
+                                size: 15),
+                            label: const Text(
+                              'Scan Struk OCR',
+                              style: TextStyle(
+                                  fontSize: 12, fontWeight: FontWeight.w700),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -598,7 +781,7 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                         labelText: 'Nama barang / keperluan',
                         hintText: 'Contoh: Air galon 2x',
                         filled: true,
-                        fillColor: const Color(0xFFFAFAFA),
+                        fillColor: inputInnerBg,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 12,
@@ -622,7 +805,7 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                               hintText: '20.000',
                               prefixText: 'Rp ',
                               filled: true,
-                              fillColor: const Color(0xFFFAFAFA),
+                              fillColor: inputInnerBg,
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 12,
@@ -637,8 +820,12 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                         ElevatedButton.icon(
                           onPressed: _tambahItemKeDaftar,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFECFDF5),
-                            foregroundColor: _primaryGreen,
+                            backgroundColor: isDark
+                                ? const Color(0xFF064E3B)
+                                : const Color(0xFFECFDF5),
+                            foregroundColor: isDark
+                                ? const Color(0xFF6EE7B7)
+                                : _primaryGreen,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -646,7 +833,7 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
-                              side: const BorderSide(color: _primaryGreen),
+                              side: BorderSide(color: accentGreen),
                             ),
                           ),
                           icon: const Icon(Icons.add, size: 18),
@@ -664,19 +851,21 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: borderCol),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       '${_semuaItemAktif.length} item pengeluaran',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF15803D),
+                        color: isDark
+                            ? const Color(0xFF6EE7B7)
+                            : const Color(0xFF15803D),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -687,7 +876,7 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                           'Belum ada item. Ketik barang dan nominal di atas.',
                           style: TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF9CA3AF),
+                            color: Color(0xFF6B7280),
                           ),
                         ),
                       ),
@@ -722,7 +911,7 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                               ),
                             ],
                           ),
-                          const Divider(color: Color(0xFFE5E7EB), height: 20),
+                          Divider(color: borderCol, height: 20),
                         ],
                       ),
                     ),
@@ -736,10 +925,12 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                                       ? 'Pengeluaran (draft)'
                                       : '${_judulController.text.trim()} (draft)')
                                   : '${_namaItemController.text.trim()} (draft)',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontStyle: FontStyle.italic,
-                                color: Color(0xFF4B5563),
+                                color: isDark
+                                    ? const Color(0xFF94A3B8)
+                                    : const Color(0xFF4B5563),
                               ),
                             ),
                           ),
@@ -747,66 +938,96 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                             formatRupiah(
                               _parseHarga(_hargaItemController.text),
                             ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: Color(0xFF4B5563),
+                              color: isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : const Color(0xFF4B5563),
                             ),
                           ),
                         ],
                       ),
-                      const Divider(color: Color(0xFFE5E7EB), height: 20),
+                      Divider(color: borderCol, height: 20),
                     ],
                     _buildPenyesuaianTagihan(),
-                    const Divider(color: Color(0xFFE5E7EB), height: 20),
+                    Divider(color: borderCol, height: 20),
                     _buildReceiptRow(
                       'Total',
                       _rincian == null ? '—' : formatRupiah(_total),
                       isBold: true,
                     ),
+                    if (_sumberDanaIndex == 1) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Masukkan total tanpa bagian penalang.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'Bagi ke',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
+                  color: textLabel,
                 ),
               ),
               const SizedBox(height: 8),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Expanded(
-                    child: _buildSelectableChip(
-                      label: 'Rata (${semuaAnggota.length} orang)',
-                      isSelected: _bagiKeIndex == 0,
-                      onTap: () => setState(() => _bagiKeIndex = 0),
-                    ),
+                  _buildSelectableChip(
+                    label: 'Rata (${anggotaBagi.length} orang)',
+                    isSelected: _bagiKeIndex == 0,
+                    onTap: () => setState(() => _bagiKeIndex = 0),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildSelectableChip(
-                      label: 'Pilih anggota',
-                      isSelected: _bagiKeIndex == 1,
-                      onTap: () => setState(() => _bagiKeIndex = 1),
-                    ),
+                  _buildSelectableChip(
+                    label: 'Pilih anggota',
+                    isSelected: _bagiKeIndex == 1,
+                    onTap: () => setState(() => _bagiKeIndex = 1),
+                  ),
+                  _buildSelectableChip(
+                    label: 'Custom',
+                    isSelected: _bagiKeIndex == 2,
+                    onTap: () => setState(() => _bagiKeIndex = 2),
                   ),
                 ],
               ),
-              if (_bagiKeIndex == 1) ...[
+              if (_sumberDanaIndex == 1 && anggotaBagi.isEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'Belum ada anggota lain selain penalang untuk ditagih.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark
+                        ? const Color(0xFFFCA5A5)
+                        : const Color(0xFFDC2626),
+                  ),
+                ),
+              ] else if (_bagiKeIndex == 1) ...[
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: semuaAnggota.map((anggota) {
+                  children: anggotaBagi.map((anggota) {
                     final dipilih = _anggotaTerpilih.contains(anggota.id);
                     return FilterChip(
                       label: Text(anggota.nama),
                       selected: dipilih,
-                      selectedColor: const Color(0xFFDCFCE7),
+                      selectedColor: isDark
+                          ? const Color(0xFF064E3B)
+                          : const Color(0xFFDCFCE7),
+                      backgroundColor: isDark ? const Color(0xFF1E293B) : null,
                       onSelected: (val) {
                         setState(() {
                           if (val) {
@@ -818,6 +1039,120 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                       },
                     );
                   }).toList(),
+                ),
+              ] else if (_bagiKeIndex == 2) ...[
+                const SizedBox(height: 12),
+                ...anggotaBagi.map((anggota) {
+                  final ctrl = _customControllerFor(anggota.id);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            anggota.nama,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: textLabel,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        SizedBox(
+                          width: 130,
+                          child: TextField(
+                            controller: ctrl,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [CurrencyInputFormatter()],
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              prefixText: 'Rp ',
+                              hintText: '0',
+                              isDense: true,
+                              filled: true,
+                              fillColor: cardBg,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 10,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: borderCol),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(
+                                  color: accentGreen,
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                Builder(
+                  builder: (context) {
+                    final totalCustom = _totalCustomDariInput(anggotaBagi);
+                    final selisih = _total - totalCustom;
+                    final cocok = _total > 0 && selisih == 0;
+                    final infoColor = cocok
+                        ? (isDark
+                            ? const Color(0xFF34D399)
+                            : const Color(0xFF15803D))
+                        : (isDark
+                            ? const Color(0xFFFCA5A5)
+                            : const Color(0xFFDC2626));
+                    final teksSelisih = cocok
+                        ? 'Pas! Total sudah sesuai.'
+                        : (selisih > 0
+                            ? 'Selisih: kurang ${formatRupiah(selisih)}'
+                            : 'Selisih: lebih ${formatRupiah(-selisih)}');
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: cocok
+                              ? (isDark
+                                  ? const Color(0xFF059669)
+                                  : const Color(0xFF86EFAC))
+                              : (isDark
+                                  ? const Color(0xFF991B1B)
+                                  : const Color(0xFFFECACA)),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Total dibagi: ${formatRupiah(totalCustom)} / ${formatRupiah(_total)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: textLabel,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            teksSelisih,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: infoColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ],
               const SizedBox(height: 16),
@@ -854,16 +1189,22 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 13),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFECFDF5) : Colors.white,
+          color: isSelected
+              ? (isDark ? const Color(0xFF064E3B) : const Color(0xFFECFDF5))
+              : (isDark ? const Color(0xFF1E293B) : Colors.white),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? _primaryGreen : const Color(0xFFE5E7EB),
+            color: isSelected
+                ? accentGreen
+                : (isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB)),
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -872,7 +1213,9 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
           style: TextStyle(
             fontSize: 14,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected ? _primaryGreen : const Color(0xFF111827),
+            color: isSelected
+                ? (isDark ? const Color(0xFF6EE7B7) : _primaryGreen)
+                : (isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827)),
           ),
         ),
       ),
@@ -886,16 +1229,22 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFECFDF5) : Colors.white,
+          color: isSelected
+              ? (isDark ? const Color(0xFF064E3B) : const Color(0xFFECFDF5))
+              : (isDark ? const Color(0xFF1E293B) : Colors.white),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? _primaryGreen : const Color(0xFFE5E7EB),
+            color: isSelected
+                ? accentGreen
+                : (isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB)),
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -905,14 +1254,20 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? _primaryGreen.withValues(alpha: 0.12)
-                    : const Color(0xFFF3F4F6),
+                    ? accentGreen.withValues(alpha: 0.16)
+                    : (isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFF3F4F6)),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 icon,
                 size: 20,
-                color: isSelected ? _primaryGreen : const Color(0xFF6B7280),
+                color: isSelected
+                    ? accentGreen
+                    : (isDark
+                        ? const Color(0xFF94A3B8)
+                        : const Color(0xFF6B7280)),
               ),
             ),
             const SizedBox(width: 12),
@@ -925,8 +1280,11 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color:
-                          isSelected ? _primaryGreen : const Color(0xFF111827),
+                      color: isSelected
+                          ? (isDark ? const Color(0xFF6EE7B7) : _primaryGreen)
+                          : (isDark
+                              ? const Color(0xFFF8FAFC)
+                              : const Color(0xFF111827)),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -935,19 +1293,21 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       color: isSelected
-                          ? const Color(0xFF047857)
-                          : const Color(0xFF6B7280),
+                          ? (isDark
+                              ? const Color(0xFFA7F3D0)
+                              : const Color(0xFF047857))
+                          : (isDark
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF6B7280)),
                     ),
                   ),
                 ],
               ),
             ),
             Icon(
-              isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_off,
+              isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
               size: 20,
-              color: isSelected ? _primaryGreen : const Color(0xFF9CA3AF),
+              color: isSelected ? accentGreen : const Color(0xFF9CA3AF),
             ),
           ],
         ),
@@ -956,13 +1316,57 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
   }
 
   Widget _buildRincianPembagian() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final total = _rincian?.total;
     final grup = kasStore.grupAktif;
-    final targetIds = _bagiKeIndex == 0
-        ? grup.anggota.map((a) => a.id).toList()
-        : _anggotaTerpilih.toList();
+    final targetIds = _targetIdsUntukBagi(grup);
     if (total == null || total <= 0 || targetIds.isEmpty) {
       return const SizedBox.shrink();
+    }
+    if (_bagiKeIndex == 2) {
+      final anggotaBagi = _anggotaUntukDibagi(grup);
+      final porsiCustom = _customPorsiDariInput(anggotaBagi);
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Rincian pembagian',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            for (final id in targetIds) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      grup.anggota.firstWhere((a) => a.id == id).nama,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(formatRupiah(porsiCustom[id] ?? 0)),
+                ],
+              ),
+              const SizedBox(height: 4),
+            ],
+            Text(
+              'Dibagi sesuai nominal custom.',
+              style: TextStyle(
+                fontSize: 12,
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
+              ),
+            ),
+          ],
+        ),
+      );
     }
     final porsi = bagiRataTagihan(
       total,
@@ -978,14 +1382,17 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Rincian pembagian', style: TextStyle(fontWeight: FontWeight.w600)),
+          const Text('Rincian pembagian',
+              style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           for (final id in targetIds) ...[
             Row(
@@ -1006,12 +1413,19 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
             sisa > 0
                 ? 'Sisa pembulatan ${formatRupiah(sisa)} masuk ke bagian ${penanggung.nama}.'
                 : 'Dibagi rata tanpa sisa pembulatan.',
-            style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+            style: TextStyle(
+              fontSize: 12,
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
+            ),
           ),
           if (_sumberDanaIndex == 1 && porsi.containsKey(_penalangiId))
-            const Text(
+            Text(
               'Bagian orang yang menalangi sudah dibayar dan tidak ditagih lagi.',
-              style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+              style: TextStyle(
+                fontSize: 12,
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
+              ),
             ),
         ],
       ),
@@ -1019,6 +1433,8 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
   }
 
   Widget _buildPenyesuaianTagihan() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedCol = isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
     final rincian = _rincian;
     return Form(
       key: _penyesuaianKey,
@@ -1030,7 +1446,8 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
             color: Colors.transparent,
             child: SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Tambahkan pajak', style: TextStyle(fontSize: 13)),
+              title:
+                  const Text('Tambahkan pajak', style: TextStyle(fontSize: 13)),
               value: _pakaiPajak,
               activeThumbColor: _primaryGreen,
               onChanged: (value) => setState(() => _pakaiPajak = value),
@@ -1039,7 +1456,8 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
           if (_pakaiPajak) ...[
             TextFormField(
               controller: _pajakPersenController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 labelText: 'Pajak',
                 suffixText: '%',
@@ -1054,10 +1472,10 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
             ),
             const SizedBox(height: 8),
           ],
-          const Text(
+          Text(
             'Jika total pada struk sudah termasuk pajak, jangan aktifkan pajak '
             'lagi agar tidak dihitung dua kali.',
-            style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+            style: TextStyle(fontSize: 12, color: mutedCol),
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -1090,12 +1508,15 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Pajak dihitung setelah diskon. Biaya layanan ditambahkan setelah '
             'pajak. Nominal pajak dibulatkan ke rupiah terdekat.',
-            style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+            style: TextStyle(fontSize: 12, color: mutedCol),
           ),
-          const Divider(color: Color(0xFFE5E7EB), height: 20),
+          Divider(
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB),
+            height: 20,
+          ),
           _buildReceiptRow('Subtotal', formatRupiah(_subtotal)),
           if (rincian != null) ...[
             if (rincian.diskon > 0)
@@ -1107,7 +1528,8 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
                 isMuted: true,
               ),
             if (rincian.biayaLayanan > 0)
-              _buildReceiptRow('Biaya layanan', formatRupiah(rincian.biayaLayanan)),
+              _buildReceiptRow(
+                  'Biaya layanan', formatRupiah(rincian.biayaLayanan)),
           ] else
             const Text(
               'Periksa persentase pajak dan nominal diskon.',
@@ -1124,23 +1546,30 @@ class _BuatTagihanScreenState extends State<BuatTagihanScreen> {
     bool isBold = false,
     bool isMuted = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final col = isMuted
+        ? (isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280))
+        : (isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827));
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          name,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: isBold ? FontWeight.w700 : FontWeight.w400,
-            color: isMuted ? const Color(0xFF6B7280) : const Color(0xFF111827),
+        Expanded(
+          child: Text(
+            name,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: isBold ? FontWeight.w700 : FontWeight.w400,
+              color: col,
+            ),
           ),
         ),
+        const SizedBox(width: 8),
         Text(
           price,
           style: TextStyle(
             fontSize: 14,
             fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
-            color: isMuted ? const Color(0xFF6B7280) : const Color(0xFF111827),
+            color: col,
           ),
         ),
       ],

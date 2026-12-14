@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import '../utils/hitung_tagihan.dart';
 import '../utils/input_validation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'profil_store.dart';
@@ -179,7 +180,8 @@ class TagihanKas {
   int porsiUntuk(String anggotaId) {
     if (porsiAnggota.isNotEmpty) return porsiAnggota[anggotaId] ?? 0;
     // Data lama tidak dihitung ulang supaya utang historis tidak ikut berubah.
-    if (anggotaDitagihIds.isNotEmpty && !anggotaDitagihIds.contains(anggotaId)) {
+    if (anggotaDitagihIds.isNotEmpty &&
+        !anggotaDitagihIds.contains(anggotaId)) {
       return 0;
     }
     return porsiPerOrang;
@@ -398,7 +400,8 @@ class GrupKas {
   final String id;
   final String namaGrup;
   final String kodeUndangan;
-  final String tipeGrup; // 'kasResmi' (ada saldo kas) atau 'patungan' (murni split bill)
+  final String
+      tipeGrup; // 'kasResmi' (ada saldo kas) atau 'patungan' (murni split bill)
   final String bendahara;
   final String? bendaharaUid;
   final List<String> anggotaUids;
@@ -512,8 +515,7 @@ class KasRootState {
 
   GrupKas get grupAktif => daftarGrup.firstWhere(
         (g) => g.id == aktifGrupId,
-        orElse: () =>
-            daftarGrup.isNotEmpty ? daftarGrup.first : _grupKosong,
+        orElse: () => daftarGrup.isNotEmpty ? daftarGrup.first : _grupKosong,
       );
 }
 
@@ -585,8 +587,12 @@ class KasStore extends ValueNotifier<KasRootState> {
 
     // Pembayar TIDAK BISA memverifikasi pembayaran miliknya sendiri
     if (item.anggotaId == currentAnggota?.id ||
-        (myUid.isNotEmpty && currentAnggota?.uid == myUid && item.anggotaId == currentAnggota?.id) ||
-        (myNama.isNotEmpty && myNama != 'pengguna' && item.namaAnggota.toLowerCase() == myNama)) {
+        (myUid.isNotEmpty &&
+            currentAnggota?.uid == myUid &&
+            item.anggotaId == currentAnggota?.id) ||
+        (myNama.isNotEmpty &&
+            myNama != 'pengguna' &&
+            item.namaAnggota.toLowerCase() == myNama)) {
       return false;
     }
 
@@ -594,7 +600,9 @@ class KasStore extends ValueNotifier<KasRootState> {
     if (item.penerimaId != null && item.penerimaId!.isNotEmpty) {
       if (myUid.isNotEmpty && item.penerimaId == myUid) return true;
       final me = currentAnggota;
-      if (me != null && (item.penerimaId == me.id || (me.uid != null && item.penerimaId == me.uid))) {
+      if (me != null &&
+          (item.penerimaId == me.id ||
+              (me.uid != null && item.penerimaId == me.uid))) {
         return true;
       }
     }
@@ -612,10 +620,14 @@ class KasStore extends ValueNotifier<KasRootState> {
   bool isBendahara(GrupKas g) {
     final myUid = currentUserUid;
     final myNama = currentUserNama.toLowerCase();
-    if (myUid.isNotEmpty && g.bendaharaUid != null && g.bendaharaUid!.isNotEmpty) {
+    if (myUid.isNotEmpty &&
+        g.bendaharaUid != null &&
+        g.bendaharaUid!.isNotEmpty) {
       return g.bendaharaUid == myUid;
     }
-    return myNama.isNotEmpty && myNama != 'pengguna' && g.bendahara.toLowerCase() == myNama;
+    return myNama.isNotEmpty &&
+        myNama != 'pengguna' &&
+        g.bendahara.toLowerCase() == myNama;
   }
 
   /// Cek apakah suatu anggota merupakan user yang sedang login saat ini
@@ -627,9 +639,12 @@ class KasStore extends ValueNotifier<KasRootState> {
     final myUid = currentUserUid;
     if (myUid.isNotEmpty && (a.uid == myUid || a.id == myUid)) return true;
     final myNama = currentUserNama.toLowerCase();
-    if (myNama.isNotEmpty && myNama != 'pengguna' && a.nama.toLowerCase() == myNama) return true;
+    if (myNama.isNotEmpty &&
+        myNama != 'pengguna' &&
+        a.nama.toLowerCase() == myNama) return true;
     final myWa = _formatNomorWa(profilNotifier.value.noWa);
-    if (myWa.isNotEmpty && a.noWa.isNotEmpty && _formatNomorWa(a.noWa) == myWa) return true;
+    if (myWa.isNotEmpty && a.noWa.isNotEmpty && _formatNomorWa(a.noWa) == myWa)
+      return true;
     return false;
   }
 
@@ -639,13 +654,16 @@ class KasStore extends ValueNotifier<KasRootState> {
 
     // 1. Yang menalangi sendiri sudah lunas di awal untuk porsinya
     if (t.sumberDana == 'Dana pribadi' &&
-        (t.penerimaId == a.id || (a.uid != null && a.uid!.isNotEmpty && t.penerimaId == a.uid))) {
+        (t.penerimaId == a.id ||
+            (a.uid != null && a.uid!.isNotEmpty && t.penerimaId == a.uid))) {
       return true;
     }
 
     // 2. Tercatat langsung di daftar anggotaLunasIds pada TagihanKas
     if (t.anggotaLunasIds.contains(a.id) ||
-        (a.uid != null && a.uid!.isNotEmpty && t.anggotaLunasIds.contains(a.uid!))) {
+        (a.uid != null &&
+            a.uid!.isNotEmpty &&
+            t.anggotaLunasIds.contains(a.uid!))) {
       return true;
     }
 
@@ -660,8 +678,11 @@ class KasStore extends ValueNotifier<KasRootState> {
       final rJudul = r.judulTagihan.trim().toLowerCase();
 
       final cocokNama = rNama == namaClean ||
-          (a.id.isNotEmpty && (r.buktiPath.contains(a.id) || rNama == a.id.toLowerCase())) ||
-          (a.uid != null && a.uid!.isNotEmpty && (r.buktiPath.contains(a.uid!) || rNama == a.uid!.toLowerCase()));
+          (a.id.isNotEmpty &&
+              (r.buktiPath.contains(a.id) || rNama == a.id.toLowerCase())) ||
+          (a.uid != null &&
+              a.uid!.isNotEmpty &&
+              (r.buktiPath.contains(a.uid!) || rNama == a.uid!.toLowerCase()));
 
       final cocokJudul = rJudul == judulClean ||
           rJudul.startsWith('$judulClean [') ||
@@ -673,21 +694,42 @@ class KasStore extends ValueNotifier<KasRootState> {
     if (adaDiRiwayatLunas) return true;
 
     // 4. Jika anggota bebas tagihan / tagihan totalnya 0 dan statusnya lunas
-    if (a.tagihan == 0 && (a.status == StatusBayar.lunas || a.status == StatusBayar.tidakAdaTagihan)) {
+    if (a.tagihan == 0 &&
+        (a.status == StatusBayar.lunas ||
+            a.status == StatusBayar.tidakAdaTagihan)) {
       return true;
     }
 
     return false;
   }
 
-  /// Sisa tagihan efektif anggota: porsi yang sumbernya Kas grup sudah
-  /// dipotong dari saldo, jadi tidak dihitung sebagai tanggungan anggota.
+  /// Sisa tagihan efektif anggota berdasarkan tagihan belum lunas di daftarTagihan.
+  /// Jika anggota tidak memiliki catatan tagihan non-Kas grup sama sekali
+  /// (misal data lama), fallback ke field a.tagihan.
   int tagihanEfektif(AnggotaKas a) {
-    final porsiKasGrup = grupAktif.daftarTagihan
-        .where((t) => t.sumberDana == 'Kas grup')
-        .fold<int>(0, (sum, t) => sum + t.porsiUntuk(a.id));
-    final sisa = a.tagihan - porsiKasGrup;
-    return sisa > 0 ? sisa : 0;
+    bool adaTagihanPribadi = false;
+    int totalBelumLunas = 0;
+
+    for (final t in grupAktif.daftarTagihan) {
+      if (t.sumberDana == 'Kas grup') continue;
+      final porsi = t.porsiUntuk(a.id);
+      if (porsi <= 0) continue;
+      final isPenalang = t.sumberDana == 'Dana pribadi' &&
+          (t.penerimaId == a.id ||
+              (a.uid != null && a.uid!.isNotEmpty && t.penerimaId == a.uid));
+      if (isPenalang) continue;
+
+      adaTagihanPribadi = true;
+      if (!isTagihanLunasUntukAnggota(t, a)) {
+        totalBelumLunas += porsi;
+      }
+    }
+
+    if (adaTagihanPribadi) {
+      return totalBelumLunas;
+    }
+
+    return a.tagihan > 0 ? a.tagihan : 0;
   }
 
   /// Tagihan yang HARUS DIBAYAR oleh user yang sedang login ke orang lain
@@ -716,7 +758,8 @@ class KasStore extends ValueNotifier<KasRootState> {
       if (t.sumberDana == 'Kas grup') continue;
       if (t.sumberDana == 'Dana pribadi' &&
           (t.penerimaId == targetAnggota.id ||
-              (targetAnggota.uid != null && t.penerimaId == targetAnggota.uid))) {
+              (targetAnggota.uid != null &&
+                  t.penerimaId == targetAnggota.uid))) {
         continue;
       }
       // PENTING: Lewati tagihan yang SUDAH LUNAS dibayar oleh anggota ini!
@@ -770,16 +813,16 @@ class KasStore extends ValueNotifier<KasRootState> {
         bankBendahara = profilNotifier.value.bank;
         rekBendahara = profilNotifier.value.noRekening;
       } else {
-        final bendaharaAnggota =
-            grupAktif.anggota.cast<AnggotaKas?>().firstWhere(
-                  (a) =>
-                      a != null &&
-                      (a.nama.toLowerCase() ==
-                              grupAktif.bendahara.toLowerCase() ||
-                          (grupAktif.bendaharaUid != null &&
-                              a.uid == grupAktif.bendaharaUid)),
-                  orElse: () => null,
-                );
+        final bendaharaAnggota = grupAktif.anggota
+            .cast<AnggotaKas?>()
+            .firstWhere(
+              (a) =>
+                  a != null &&
+                  (a.nama.toLowerCase() == grupAktif.bendahara.toLowerCase() ||
+                      (grupAktif.bendaharaUid != null &&
+                          a.uid == grupAktif.bendaharaUid)),
+              orElse: () => null,
+            );
         if (bendaharaAnggota != null && bendaharaAnggota.bank.isNotEmpty) {
           bankBendahara = bendaharaAnggota.bank;
           rekBendahara = bendaharaAnggota.noRekening;
@@ -852,7 +895,10 @@ class KasStore extends ValueNotifier<KasRootState> {
           .where((t) => t.sumberDana == 'Kas grup')
           .fold<int>(0, (sum, t) => sum + t.porsiUntuk(a.id));
       final sisaTagihan = a.tagihan - porsiKasGrup;
-      if (a.id != targetId && a.status != StatusBayar.lunas && a.status != StatusBayar.tidakAdaTagihan && sisaTagihan > 0) {
+      if (a.id != targetId &&
+          a.status != StatusBayar.lunas &&
+          a.status != StatusBayar.tidakAdaTagihan &&
+          sisaTagihan > 0) {
         final sayaPenerima = isBendahara ||
             grupAktif.daftarTagihan.any((t) => t.penerimaId == targetId);
 
@@ -942,11 +988,13 @@ class KasStore extends ValueNotifier<KasRootState> {
       return n;
     }).toList();
     _updateGrupAktif(g.copyWith(daftarNotifikasi: listBaru));
-    firestoreService.tandaiNotifikasiDibacaSubkoleksi(
+    firestoreService
+        .tandaiNotifikasiDibacaSubkoleksi(
       grupId: g.id,
       notifId: id,
       isDibaca: true,
-    ).catchError((err) {
+    )
+        .catchError((err) {
       debugPrint('Firestore update notif dibaca note: $err');
     });
   }
@@ -957,12 +1005,17 @@ class KasStore extends ValueNotifier<KasRootState> {
     final listBaru =
         g.daftarNotifikasi.map((n) => n.copyWith(isDibaca: true)).toList();
     _updateGrupAktif(g.copyWith(daftarNotifikasi: listBaru));
-    firestoreService.tandaiSemuaNotifikasiDibacaSubkoleksi(g.id).catchError((err) {
+    firestoreService
+        .tandaiSemuaNotifikasiDibacaSubkoleksi(g.id)
+        .catchError((err) {
       debugPrint('Firestore update all notif dibaca note: $err');
     });
   }
 
   void _updateGrupAktif(GrupKas updated) {
+    final prevIds = grupAktif.id == updated.id
+        ? grupAktif.daftarNotifikasi.map((n) => n.id).toSet()
+        : <String>{};
     final listBaru =
         value.daftarGrup.map((g) => g.id == updated.id ? updated : g).toList();
     value = KasRootState(aktifGrupId: updated.id, daftarGrup: listBaru);
@@ -970,15 +1023,19 @@ class KasStore extends ValueNotifier<KasRootState> {
     firestoreService.simpanGrup(updated).catchError((err) {
       debugPrint('Firestore update note: $err');
     });
-    // Broadcast notifikasi terbaru ke subkoleksi grup Firestore (Poin 46)
+    // Broadcast notifikasi terbaru hanya jika benar-benar notifikasi baru
     if (updated.daftarNotifikasi.isNotEmpty) {
       final notifTerbaru = updated.daftarNotifikasi.first;
-      firestoreService.simpanNotifikasiSubkoleksi(
-        grupId: updated.id,
-        notifikasi: notifTerbaru,
-      ).catchError((err) {
-        debugPrint('Firestore broadcast subkoleksi note: $err');
-      });
+      if (!prevIds.contains(notifTerbaru.id)) {
+        firestoreService
+            .simpanNotifikasiSubkoleksi(
+          grupId: updated.id,
+          notifikasi: notifTerbaru,
+        )
+            .catchError((err) {
+          debugPrint('Firestore broadcast subkoleksi note: $err');
+        });
+      }
     }
   }
 
@@ -990,32 +1047,61 @@ class KasStore extends ValueNotifier<KasRootState> {
       _currentNotifGrupId = '';
       return;
     }
-    if (grupId == _currentNotifGrupId) return;
+    if (grupId == _currentNotifGrupId && _notifSub != null) return;
     _currentNotifGrupId = grupId;
     _notifSub?.cancel();
+    _notifSub = null;
+    bool isInitialSnapshot = true;
+    bool sudahMuatPersist = false;
     _notifSub = firestoreService.streamNotifikasiGrup(grupId).listen(
-      (daftarDariSubkoleksi) {
-        if (daftarDariSubkoleksi.isEmpty) return;
+      (daftarDariSubkoleksi) async {
+        if (grupId != _currentNotifGrupId) return;
+        if (daftarDariSubkoleksi.isEmpty) {
+          isInitialSnapshot = false;
+          return;
+        }
         final g = grupAktif;
         if (g.id != grupId) return;
 
         final currentUid = currentUserUid;
+        if (!sudahMuatPersist && currentUid.isNotEmpty) {
+          sudahMuatPersist = true;
+          final tersimpan =
+              await notificationService.muatNotifikasiDitampilkan(currentUid);
+          if (grupId != _currentNotifGrupId) return;
+          _notifikasiDitampilkanIds.addAll(tersimpan);
+        }
+
+        bool adaIdBaru = false;
         for (final item in daftarDariSubkoleksi) {
+          final bolehPopup = NotificationService.harusTampilkanPopupNotifikasi(
+            item: item,
+            currentUid: currentUid,
+            sudahDitampilkanIds: _notifikasiDitampilkanIds,
+            isInitialSnapshot: isInitialSnapshot,
+          );
           if (!_notifikasiDitampilkanIds.contains(item.id)) {
             _notifikasiDitampilkanIds.add(item.id);
-            final bukanPengirimSaya = item.pengirimUid != null &&
-                item.pengirimUid!.isNotEmpty &&
-                item.pengirimUid != currentUid;
-            if (bukanPengirimSaya) {
-              notificationService.tampilkanNotifikasi(
-                id: item.id.hashCode,
-                title: item.judul,
-                body: item.pesan,
-                payload: item.tipe.name,
-              );
-            }
+            adaIdBaru = true;
+          }
+          if (bolehPopup) {
+            notificationService.tampilkanNotifikasi(
+              id: item.id.hashCode,
+              title: item.judul,
+              body: item.pesan,
+              payload: item.tipe.name,
+            );
           }
         }
+        if (adaIdBaru && currentUid.isNotEmpty) {
+          unawaited(
+            notificationService.simpanNotifikasiDitampilkan(
+              currentUid,
+              _notifikasiDitampilkanIds,
+            ),
+          );
+        }
+        isInitialSnapshot = false;
 
         // Sinkronkan daftarNotifikasi lokal dengan data subkoleksi
         final mapNotif = <String, NotifikasiItem>{};
@@ -1062,7 +1148,8 @@ class KasStore extends ValueNotifier<KasRootState> {
   Future<void> muatUlangGrupDariFirestore([String? targetUid]) async {
     try {
       final daftar = await firestoreService.getDaftarGrupSekali();
-      _semuaGrupFirestore = daftar.where((g) => g.id != 'g1' && g.id != 'g2').toList();
+      _semuaGrupFirestore =
+          daftar.where((g) => g.id != 'g1' && g.id != 'g2').toList();
       _filterDanTerapkanGrup();
     } catch (e) {
       debugPrint('Error muatUlangGrupDariFirestore: $e');
@@ -1090,11 +1177,14 @@ class KasStore extends ValueNotifier<KasRootState> {
       }
 
       // 1. Cek apakah user adalah bendahara berdasarkan UID atau nama
-      if (myUid.isNotEmpty && g.bendaharaUid != null && g.bendaharaUid == myUid) {
+      if (myUid.isNotEmpty &&
+          g.bendaharaUid != null &&
+          g.bendaharaUid == myUid) {
         return true;
       }
-      final isBendaharaNama = (myNama.isNotEmpty && g.bendahara.toLowerCase() == myNama) ||
-          (myFbName.isNotEmpty && g.bendahara.toLowerCase() == myFbName);
+      final isBendaharaNama =
+          (myNama.isNotEmpty && g.bendahara.toLowerCase() == myNama) ||
+              (myFbName.isNotEmpty && g.bendahara.toLowerCase() == myFbName);
       if (isBendaharaNama) return true;
 
       // 2. Cek apakah UID user terdaftar di anggotaUids grup
@@ -1104,10 +1194,14 @@ class KasStore extends ValueNotifier<KasRootState> {
 
       // 3. Cek apakah ada di daftar anggota (UID, nama, atau WA sama)
       final isAnggota = g.anggota.any((a) {
-        final matchUid = myUid.isNotEmpty && ((a.uid != null && a.uid == myUid) || a.id == myUid);
-        final matchNama = (myNama.isNotEmpty && a.nama.toLowerCase() == myNama) ||
-            (myFbName.isNotEmpty && a.nama.toLowerCase() == myFbName);
-        final matchWa = myWa.isNotEmpty && a.noWa.isNotEmpty && _formatNomorWa(a.noWa) == myWa;
+        final matchUid = myUid.isNotEmpty &&
+            ((a.uid != null && a.uid == myUid) || a.id == myUid);
+        final matchNama =
+            (myNama.isNotEmpty && a.nama.toLowerCase() == myNama) ||
+                (myFbName.isNotEmpty && a.nama.toLowerCase() == myFbName);
+        final matchWa = myWa.isNotEmpty &&
+            a.noWa.isNotEmpty &&
+            _formatNomorWa(a.noWa) == myWa;
         return matchUid || matchNama || matchWa;
       });
 
@@ -1121,13 +1215,22 @@ class KasStore extends ValueNotifier<KasRootState> {
       value = KasRootState(aktifGrupId: newId, daftarGrup: listUser);
       _listenNotifikasiGrup(newId);
       // Periksa pengingat jatuh tempo tagihan (Poin 24 & 37)
-      final gAktif = listUser.firstWhere((g) => g.id == newId, orElse: () => listUser.first);
+      final gAktif = listUser.firstWhere((g) => g.id == newId,
+          orElse: () => listUser.first);
       if (gAktif.daftarTagihan.isNotEmpty) {
+        final me = currentAnggota;
+        final sudahLunasIds = me == null
+            ? <String>{}
+            : gAktif.daftarTagihan
+                .where((t) => isTagihanLunasUntukAnggota(t, me, gAktif))
+                .map((t) => t.id)
+                .toSet();
         notificationService.periksaJatuhTempoTagihan(
           daftarTagihan: gAktif.daftarTagihan,
           myNama: myNama,
-          myId: currentAnggota?.id,
+          myId: me?.id,
           myUid: myUid,
+          sudahLunasTagihanIds: sudahLunasIds,
         );
       }
     } else {
@@ -1158,7 +1261,8 @@ class KasStore extends ValueNotifier<KasRootState> {
       }
 
       final anggotaBaru = g.anggota.map((a) {
-        final match = (targetUid.isNotEmpty && ((a.uid != null && a.uid == targetUid) || a.id == targetUid)) ||
+        final match = (targetUid.isNotEmpty &&
+                ((a.uid != null && a.uid == targetUid) || a.id == targetUid)) ||
             (a.nama.toLowerCase() == myCurrentNama);
         if (match) {
           grupDiubah = true;
@@ -1176,7 +1280,9 @@ class KasStore extends ValueNotifier<KasRootState> {
       if (grupDiubah) {
         final gBaru = g.copyWith(
           bendahara: bendaharaBaru,
-          bendaharaUid: (targetUid.isNotEmpty && g.bendaharaUid == targetUid) ? targetUid : g.bendaharaUid,
+          bendaharaUid: (targetUid.isNotEmpty && g.bendaharaUid == targetUid)
+              ? targetUid
+              : g.bendaharaUid,
           anggota: anggotaBaru,
         );
         updatedDaftarGrup.add(gBaru);
@@ -1203,14 +1309,21 @@ class KasStore extends ValueNotifier<KasRootState> {
             g.bendaharaUid == uid ||
             g.anggota.any((a) => a.uid == uid || a.id == uid);
         if (ada) {
-          final sisaAnggota = g.anggota.where((a) => a.uid != uid && a.id != uid).toList();
+          final sisaAnggota =
+              g.anggota.where((a) => a.uid != uid && a.id != uid).toList();
           final sisaUids = g.anggotaUids.where((u) => u != uid).toList();
           if (sisaAnggota.isEmpty) {
             await firestoreService.hapusGrup(g.id);
           } else {
             final updated = g.copyWith(
-              bendaharaUid: g.bendaharaUid == uid ? (sisaAnggota.isNotEmpty ? sisaAnggota.first.uid : null) : g.bendaharaUid,
-              bendahara: g.bendaharaUid == uid ? (sisaAnggota.isNotEmpty ? sisaAnggota.first.nama : g.bendahara) : g.bendahara,
+              bendaharaUid: g.bendaharaUid == uid
+                  ? (sisaAnggota.isNotEmpty ? sisaAnggota.first.uid : null)
+                  : g.bendaharaUid,
+              bendahara: g.bendaharaUid == uid
+                  ? (sisaAnggota.isNotEmpty
+                      ? sisaAnggota.first.nama
+                      : g.bendahara)
+                  : g.bendahara,
               anggota: sisaAnggota,
               anggotaUids: sisaUids,
             );
@@ -1244,6 +1357,7 @@ class KasStore extends ValueNotifier<KasRootState> {
       },
     );
   }
+
   String _formatNomorWa(String raw) {
     final bersih = raw.replaceAll(RegExp(r'[^0-9]'), '');
     if (bersih.startsWith('0')) {
@@ -1297,7 +1411,8 @@ class KasStore extends ValueNotifier<KasRootState> {
 
   // ==================== GRUP & UNDANGAN ====================
 
-  Future<GrupKas> buatGrupBaru(String namaGrup, String kodeUndangan, [String tipeGrup = 'kasResmi']) async {
+  Future<GrupKas> buatGrupBaru(String namaGrup, String kodeUndangan,
+      [String tipeGrup = 'kasResmi']) async {
     final currentUid = currentUserUid;
     final namaUser = profilNotifier.value.nama.isEmpty
         ? 'Bendahara Utama'
@@ -1306,7 +1421,9 @@ class KasStore extends ValueNotifier<KasRootState> {
         ? ''
         : _formatNomorWa(profilNotifier.value.noWa);
 
-    final anggotaId = currentUid.isNotEmpty ? currentUid : 'a_${DateTime.now().millisecondsSinceEpoch}';
+    final anggotaId = currentUid.isNotEmpty
+        ? currentUid
+        : 'a_${DateTime.now().millisecondsSinceEpoch}';
 
     final grupBaru = GrupKas(
       id: 'g_${DateTime.now().millisecondsSinceEpoch}',
@@ -1344,7 +1461,10 @@ class KasStore extends ValueNotifier<KasRootState> {
 
     try {
       await firestoreService.simpanGrup(grupBaru);
-      debugPrint('Berhasil simpan grup baru ke Firestore: ${grupBaru.namaGrup}');
+      if (kDebugMode) {
+        debugPrint(
+            'Berhasil simpan grup baru ke Firestore: ${grupBaru.namaGrup}');
+      }
     } catch (e) {
       debugPrint('Catatan Firestore saat buatGrupBaru: $e');
     }
@@ -1429,7 +1549,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     final currentUid = currentUserUid;
     // Step 4.2 (Poin 29 & 30): Cek blacklist
     if (currentUid.isNotEmpty && ditemukan.blacklistUids.contains(currentUid)) {
-      throw Exception('Kamu telah dikeluarkan dari grup ini dan tidak dapat bergabung kembali tanpa izin bendahara.');
+      throw Exception(
+          'Kamu telah dikeluarkan dari grup ini dan tidak dapat bergabung kembali tanpa izin bendahara.');
     }
     final namaUser = profilNotifier.value.nama.isEmpty
         ? 'Anggota Baru'
@@ -1440,8 +1561,12 @@ class KasStore extends ValueNotifier<KasRootState> {
     final anggotaUidsBaru = Set<String>.from(ditemukan.anggotaUids);
 
     final indexExisting = daftarAnggotaBaru.indexWhere((a) {
-      if (currentUid.isNotEmpty && ((a.uid != null && a.uid == currentUid) || a.id == currentUid)) return true;
-      if (waUser.isNotEmpty && a.noWa.isNotEmpty && _formatNomorWa(a.noWa) == waUser) return true;
+      if (currentUid.isNotEmpty &&
+          ((a.uid != null && a.uid == currentUid) || a.id == currentUid))
+        return true;
+      if (waUser.isNotEmpty &&
+          a.noWa.isNotEmpty &&
+          _formatNomorWa(a.noWa) == waUser) return true;
       return a.nama.toLowerCase() == namaUser.toLowerCase();
     });
 
@@ -1450,11 +1575,17 @@ class KasStore extends ValueNotifier<KasRootState> {
       daftarAnggotaBaru[indexExisting] = existing.copyWith(
         uid: currentUid.isNotEmpty ? currentUid : existing.uid,
         noWa: waUser.isNotEmpty ? waUser : existing.noWa,
-        bank: profilNotifier.value.bank.isNotEmpty ? profilNotifier.value.bank : existing.bank,
-        noRekening: profilNotifier.value.noRekening.isNotEmpty ? profilNotifier.value.noRekening : existing.noRekening,
+        bank: profilNotifier.value.bank.isNotEmpty
+            ? profilNotifier.value.bank
+            : existing.bank,
+        noRekening: profilNotifier.value.noRekening.isNotEmpty
+            ? profilNotifier.value.noRekening
+            : existing.noRekening,
       );
     } else {
-      final anggotaId = currentUid.isNotEmpty ? currentUid : 'a_${DateTime.now().millisecondsSinceEpoch}';
+      final anggotaId = currentUid.isNotEmpty
+          ? currentUid
+          : 'a_${DateTime.now().millisecondsSinceEpoch}';
       daftarAnggotaBaru.add(
         AnggotaKas(
           id: anggotaId,
@@ -1493,10 +1624,13 @@ class KasStore extends ValueNotifier<KasRootState> {
     );
 
     // Tambahkan atau update grup di lokal state
-    final indexLokal = value.daftarGrup.indexWhere((g) => g.id == grupTerupdate.id);
+    final indexLokal =
+        value.daftarGrup.indexWhere((g) => g.id == grupTerupdate.id);
     final List<GrupKas> listBaru;
     if (indexLokal != -1) {
-      listBaru = value.daftarGrup.map((g) => g.id == grupTerupdate.id ? grupTerupdate : g).toList();
+      listBaru = value.daftarGrup
+          .map((g) => g.id == grupTerupdate.id ? grupTerupdate : g)
+          .toList();
     } else {
       listBaru = [grupTerupdate, ...value.daftarGrup];
     }
@@ -1505,11 +1639,16 @@ class KasStore extends ValueNotifier<KasRootState> {
     // Sinkronisasi pembaruan ke Cloud Firestore
     try {
       await firestoreService.simpanGrup(grupTerupdate);
-      firestoreService.simpanNotifikasiSubkoleksi(
-        grupId: grupTerupdate.id,
-        notifikasi: notif,
-      ).catchError((_) {});
-      debugPrint('Berhasil sinkronisasi gabung grup ke Cloud: ${grupTerupdate.namaGrup}');
+      firestoreService
+          .simpanNotifikasiSubkoleksi(
+            grupId: grupTerupdate.id,
+            notifikasi: notif,
+          )
+          .catchError((_) {});
+      if (kDebugMode) {
+        debugPrint(
+            'Berhasil sinkronisasi gabung grup ke Cloud: ${grupTerupdate.namaGrup}');
+      }
     } catch (e) {
       debugPrint('Catatan Firestore saat gabung grup: $e');
     }
@@ -1634,6 +1773,7 @@ class KasStore extends ValueNotifier<KasRootState> {
     int diskon = 0,
     int biayaLayanan = 0,
     DateTime? jatuhTempo,
+    Map<String, int>? customPorsiAnggota,
   }) {
     final g = grupAktif;
     if (items.isEmpty || items.any((item) => item.harga < 0)) {
@@ -1658,8 +1798,10 @@ class KasStore extends ValueNotifier<KasRootState> {
     }
 
     final targetIds = (idAnggotaDitagih.isEmpty
-        ? g.anggota.map((e) => e.id)
-        : idAnggotaDitagih).toSet().toList();
+            ? g.anggota.map((e) => e.id)
+            : idAnggotaDitagih)
+        .toSet()
+        .toList();
     final anggotaIds = g.anggota.map((a) => a.id).toSet();
     if (targetIds.isEmpty || targetIds.any((id) => !anggotaIds.contains(id))) {
       throw ArgumentError('Pilih anggota grup yang valid untuk pembagian');
@@ -1678,18 +1820,44 @@ class KasStore extends ValueNotifier<KasRootState> {
         orElse: () => g.anggota.first,
       );
     } else {
-      final pId = penerimaIdOverride ?? (currentAnggota?.id ?? g.anggota.first.id);
+      final pId =
+          penerimaIdOverride ?? (currentAnggota?.id ?? g.anggota.first.id);
       penerima = g.anggota.firstWhere(
         (a) => a.id == pId,
         orElse: () => g.anggota.first,
       );
     }
 
-    final porsiAnggota = bagiRataTagihan(
-      total,
-      targetIds,
-      penanggungSisaId: sumberDana == 'Dana pribadi' ? penerima.id : null,
-    );
+    final Map<String, int> porsiAnggota;
+    final List<String> finalTargetIds;
+    if (customPorsiAnggota != null) {
+      if (customPorsiAnggota.keys.any((id) => !anggotaIds.contains(id)) ||
+          customPorsiAnggota.values.any((v) => v < 0)) {
+        throw ArgumentError('Nominal pembagian custom tidak valid');
+      }
+      final sumCustom =
+          customPorsiAnggota.values.fold<int>(0, (sum, v) => sum + v);
+      if (sumCustom != total) {
+        throw ArgumentError(
+          'Total pembagian custom harus sama dengan total pengeluaran',
+        );
+      }
+      porsiAnggota = Map<String, int>.fromEntries(
+        customPorsiAnggota.entries.where((e) => e.value > 0),
+      );
+      if (porsiAnggota.isEmpty) {
+        throw ArgumentError(
+            'Isi minimal 1 nominal anggota pada pembagian custom');
+      }
+      finalTargetIds = porsiAnggota.keys.toList();
+    } else {
+      porsiAnggota = bagiRataTagihan(
+        total,
+        targetIds,
+        penanggungSisaId: sumberDana == 'Dana pribadi' ? penerima.id : null,
+      );
+      finalTargetIds = targetIds;
+    }
 
     final isMe = penerima.nama.toLowerCase() == currentUserNama.toLowerCase();
     String bank = penerima.bank;
@@ -1699,7 +1867,9 @@ class KasStore extends ValueNotifier<KasRootState> {
       if (profil.bank.isNotEmpty) bank = profil.bank;
       if (profil.noRekening.isNotEmpty) rek = profil.noRekening;
     } else if (penerima.nama.toLowerCase() == g.bendahara.toLowerCase()) {
-      if (bank.isEmpty && currentUserNama.toLowerCase() == g.bendahara.toLowerCase() && profil.bank.isNotEmpty) {
+      if (bank.isEmpty &&
+          currentUserNama.toLowerCase() == g.bendahara.toLowerCase() &&
+          profil.bank.isNotEmpty) {
         bank = profil.bank;
         rek = profil.noRekening;
       }
@@ -1724,11 +1894,11 @@ class KasStore extends ValueNotifier<KasRootState> {
       namaPenerima: penerima.nama,
       bankPenerima: bank,
       rekPenerima: rek,
-      anggotaDitagihIds: List<String>.from(targetIds),
+      anggotaDitagihIds: List<String>.from(finalTargetIds),
     );
 
     final anggotaTerupdate = g.anggota.map((anggota) {
-      if (targetIds.contains(anggota.id)) {
+      if (finalTargetIds.contains(anggota.id)) {
         if (sumberDana == 'Kas grup') {
           // Dibayar dari saldo kas grup, anggota tidak ditagih lagi
           return anggota;
@@ -1754,7 +1924,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     final notifTagihan = NotifikasiItem(
       id: 'n_${wNow.millisecondsSinceEpoch}',
       judul: 'Tagihan Baru Dibuat',
-      pesan: 'Tagihan "${tagihanBaru.judul}" (${formatRupiah(total)}) dibagi ke ${targetIds.length} orang',
+      pesan:
+          'Tagihan "${tagihanBaru.judul}" (${formatRupiah(total)}) dibagi ke ${finalTargetIds.length} orang',
       waktu: 'Baru saja',
       kelompokWaktu: 'Hari ini',
       tipe: TipeNotifikasi.tagihanBaru,
@@ -1775,7 +1946,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     notificationService.tampilkanNotifikasi(
       id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       title: 'Tagihan Baru: ${tagihanBaru.judul}',
-      body: 'Tagihan ${formatRupiah(total)} dibuat untuk ${targetIds.length} anggota di ${g.namaGrup}',
+      body:
+          'Tagihan ${formatRupiah(total)} dibuat untuk ${targetIds.length} anggota di ${g.namaGrup}',
       payload: 'tagihan_baru',
     );
     return true;
@@ -1796,9 +1968,10 @@ class KasStore extends ValueNotifier<KasRootState> {
     final g = grupAktif;
     final target = g.anggota.firstWhere((a) => a.id == anggotaId);
     final judulFinal = judulTagihan ??
-        (g.daftarTagihan.isNotEmpty ? g.daftarTagihan.first.judul : 'Iuran Kas');
-    final nominalFinal =
-        nominal ?? (target.tagihan > 0 ? target.tagihan : 0);
+        (g.daftarTagihan.isNotEmpty
+            ? g.daftarTagihan.first.judul
+            : 'Iuran Kas');
+    final nominalFinal = nominal ?? (target.tagihan > 0 ? target.tagihan : 0);
 
     // Cari tagihan terkait untuk mengetahui siapa penerima transfer yang berhak verifikasi
     String finalPenerimaId = penerimaId ?? '';
@@ -1806,7 +1979,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     String finalSumberDana = sumberDana ?? '';
     if (finalPenerimaId.isEmpty || finalSumberDana.isEmpty) {
       for (final t in g.daftarTagihan) {
-        if (t.judul.toLowerCase() == judulFinal.toLowerCase() || t.porsiUntuk(anggotaId) == nominalFinal) {
+        if (t.judul.toLowerCase() == judulFinal.toLowerCase() ||
+            t.porsiUntuk(anggotaId) == nominalFinal) {
           if (finalPenerimaId.isEmpty) {
             finalPenerimaId = t.penerimaId;
             finalNamaPenerima = t.namaPenerima;
@@ -1857,7 +2031,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     final notifBukti = NotifikasiItem(
       id: 'n_${wNow.millisecondsSinceEpoch}',
       judul: 'Bukti Pembayaran Diunggah',
-      pesan: '${target.nama} mengunggah bukti bayar "$judulFinal" — ${formatRupiah(nominalFinal)}',
+      pesan:
+          '${target.nama} mengunggah bukti bayar "$judulFinal" — ${formatRupiah(nominalFinal)}',
       waktu: 'Baru saja',
       kelompokWaktu: 'Hari ini',
       tipe: TipeNotifikasi.buktiPembayaran,
@@ -1892,7 +2067,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     final anggotaTerupdate = g.anggota.map((a) {
       if (a.id == item.anggotaId) {
         final sisa = diterima ? max(0, a.tagihan - item.nominal) : a.tagihan;
-        final adaKonfirmasiLain = sisaKonfirmasi.any((k) => k.anggotaId == a.id);
+        final adaKonfirmasiLain =
+            sisaKonfirmasi.any((k) => k.anggotaId == a.id);
         final statusBaru = sisa == 0
             ? StatusBayar.lunas
             : (adaKonfirmasiLain ? StatusBayar.menunggu : StatusBayar.belum);
@@ -1923,7 +2099,9 @@ class KasStore extends ValueNotifier<KasRootState> {
           : 'Bukti pembayaran ${item.namaAnggota} untuk "${item.judulTagihan}" ditolak',
       waktu: 'Baru saja',
       kelompokWaktu: 'Hari ini',
-      tipe: diterima ? TipeNotifikasi.konfirmasiLunas : TipeNotifikasi.konfirmasiTolak,
+      tipe: diterima
+          ? TipeNotifikasi.konfirmasiLunas
+          : TipeNotifikasi.konfirmasiTolak,
       nominal: item.nominal,
       createdAt: wNow,
       pengirimUid: currentUserUid,
@@ -1933,7 +2111,8 @@ class KasStore extends ValueNotifier<KasRootState> {
 
     final tagihanTerupdate = g.daftarTagihan.map((t) {
       if (diterima &&
-          t.judul.trim().toLowerCase() == item.judulTagihan.trim().toLowerCase()) {
+          t.judul.trim().toLowerCase() ==
+              item.judulTagihan.trim().toLowerCase()) {
         if (!t.anggotaLunasIds.contains(item.anggotaId)) {
           return t.copyWith(
             anggotaLunasIds: [...t.anggotaLunasIds, item.anggotaId],
@@ -1946,7 +2125,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     _updateGrupAktif(
       g.copyWith(
         saldo: (diterima && masukKas) ? g.saldo + item.nominal : g.saldo,
-        pemasukan: (diterima && masukKas) ? g.pemasukan + item.nominal : g.pemasukan,
+        pemasukan:
+            (diterima && masukKas) ? g.pemasukan + item.nominal : g.pemasukan,
         anggota: anggotaTerupdate,
         daftarTagihan: tagihanTerupdate,
         daftarKonfirmasi: sisaKonfirmasi,
@@ -1994,7 +2174,9 @@ class KasStore extends ValueNotifier<KasRootState> {
       final sisa = max(0, a.tagihan - target.porsiUntuk(a.id));
       final statusBaru = sisa == 0
           ? StatusBayar.tidakAdaTagihan
-          : (a.status == StatusBayar.lunas ? StatusBayar.lunas : StatusBayar.belum);
+          : (a.status == StatusBayar.lunas
+              ? StatusBayar.lunas
+              : StatusBayar.belum);
       return a.copyWith(
         tagihan: sisa,
         status: statusBaru,
@@ -2003,11 +2185,13 @@ class KasStore extends ValueNotifier<KasRootState> {
 
     // Hapus juga konfirmasi tertunda yang terkait dengan tagihan ini
     final konfirmasiSisa = g.daftarKonfirmasi
-        .where((k) => k.judulTagihan.toLowerCase() != target.judul.toLowerCase())
+        .where(
+            (k) => k.judulTagihan.toLowerCase() != target.judul.toLowerCase())
         .toList();
 
     // Catat ke Audit Trail riwayat transaksi dengan status Dibatalkan (Poin 3)
-    final namaPembatal = currentUserNama.isNotEmpty ? currentUserNama : g.bendahara;
+    final namaPembatal =
+        currentUserNama.isNotEmpty ? currentUserNama : g.bendahara;
     final riwayatBatal = RiwayatPembayaranItem(
       id: 'rb_${DateTime.now().millisecondsSinceEpoch}',
       namaAnggota: '$namaPembatal (Bendahara)',
@@ -2023,7 +2207,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     final notifBatal = NotifikasiItem(
       id: 'n_${DateTime.now().millisecondsSinceEpoch}',
       judul: 'Transaksi Dibatalkan',
-      pesan: 'Pengeluaran "${target.judul}" (${formatRupiah(target.total)}) dibatalkan oleh $namaPembatal. Alasan: $alasanBersih',
+      pesan:
+          'Pengeluaran "${target.judul}" (${formatRupiah(target.total)}) dibatalkan oleh $namaPembatal. Alasan: $alasanBersih',
       waktu: 'Baru saja',
       kelompokWaktu: 'Hari ini',
       tipe: TipeNotifikasi.konfirmasiTolak,
@@ -2035,7 +2220,9 @@ class KasStore extends ValueNotifier<KasRootState> {
     _updateGrupAktif(
       g.copyWith(
         saldo: kembalikanKas ? g.saldo + target.total : g.saldo,
-        pengeluaran: kurangiPengeluaran ? max(0, g.pengeluaran - target.total) : g.pengeluaran,
+        pengeluaran: kurangiPengeluaran
+            ? max(0, g.pengeluaran - target.total)
+            : g.pengeluaran,
         anggota: anggotaTerupdate,
         daftarTagihan: g.daftarTagihan.where((t) => t.id != tagihanId).toList(),
         daftarKonfirmasi: konfirmasiSisa,
@@ -2047,7 +2234,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     return true;
   }
 
-  void hapusTagihan(String tagihanId, {String alasan = 'Dihapus oleh bendahara'}) {
+  void hapusTagihan(String tagihanId,
+      {String alasan = 'Dihapus oleh bendahara'}) {
     batalkanTagihan(tagihanId, alasan: alasan);
   }
 
@@ -2061,7 +2249,8 @@ class KasStore extends ValueNotifier<KasRootState> {
       orElse: () => g.anggota.first,
     );
 
-    final targetUid = target.uid ?? (target.id.startsWith('a_') ? null : target.id);
+    final targetUid =
+        target.uid ?? (target.id.startsWith('a_') ? null : target.id);
     final updated = g.copyWith(
       bendahara: target.nama,
       bendaharaUid: targetUid,
@@ -2155,7 +2344,8 @@ class KasStore extends ValueNotifier<KasRootState> {
     if (value.daftarGrup.length <= 1) {
       return false;
     }
-    final sisaGrup = value.daftarGrup.where((item) => item.id != grupId).toList();
+    final sisaGrup =
+        value.daftarGrup.where((item) => item.id != grupId).toList();
     final newAktifId =
         value.aktifGrupId == grupId ? sisaGrup.first.id : value.aktifGrupId;
     value = KasRootState(aktifGrupId: newAktifId, daftarGrup: sisaGrup);
@@ -2173,12 +2363,16 @@ class KasStore extends ValueNotifier<KasRootState> {
       final g = value.daftarGrup[gIndex];
       // Bendahara tidak boleh keluar sebelum menyerahkan peran bendahara ke anggota lain (Poin 11 & 33)
       if (isBendahara(g) && g.anggota.length > 1) {
-        throw Exception('Bendahara tidak boleh keluar sebelum menyerahkan peran bendahara ke anggota lain.');
+        throw Exception(
+            'Bendahara tidak boleh keluar sebelum menyerahkan peran bendahara ke anggota lain.');
       }
       final sisaAnggota = g.anggota.where((a) {
-        if (myUid.isNotEmpty && ((a.uid != null && a.uid == myUid) || a.id == myUid)) return false;
+        if (myUid.isNotEmpty &&
+            ((a.uid != null && a.uid == myUid) || a.id == myUid)) return false;
         if (myNama.isNotEmpty && a.nama.toLowerCase() == myNama) return false;
-        if (myWa.isNotEmpty && a.noWa.isNotEmpty && _formatNomorWa(a.noWa) == myWa) return false;
+        if (myWa.isNotEmpty &&
+            a.noWa.isNotEmpty &&
+            _formatNomorWa(a.noWa) == myWa) return false;
         return true;
       }).toList();
 
@@ -2229,8 +2423,7 @@ class KasStore extends ValueNotifier<KasRootState> {
     final g = grupAktif;
     final profil = profilNotifier.value;
     String bank = profil.bank.isEmpty ? 'Bank' : profil.bank;
-    String rekening =
-        profil.noRekening.isEmpty ? '-' : profil.noRekening;
+    String rekening = profil.noRekening.isEmpty ? '-' : profil.noRekening;
     String penerima = profil.nama.isEmpty ? g.bendahara : profil.nama;
 
     // Cari seluruh rincian tagihan tertunggak milik anggota terkait (Poin 14)
@@ -2247,7 +2440,8 @@ class KasStore extends ValueNotifier<KasRootState> {
       if (tPertama.rekPenerima.isNotEmpty && tPertama.rekPenerima != '-') {
         bank = tPertama.bankPenerima.isNotEmpty ? tPertama.bankPenerima : bank;
         rekening = tPertama.rekPenerima;
-        penerima = tPertama.namaPenerima.isNotEmpty ? tPertama.namaPenerima : penerima;
+        penerima =
+            tPertama.namaPenerima.isNotEmpty ? tPertama.namaPenerima : penerima;
       }
     }
 

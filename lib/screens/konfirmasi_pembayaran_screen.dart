@@ -11,36 +11,43 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
   const KonfirmasiPembayaranScreen({super.key, this.showBackButton = true});
 
   Widget _buildPlaceholder(String namaFile, {double? height}) {
-    return Container(
-      height: height ?? 165,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.receipt_long_outlined,
-            size: 36,
-            color: Color(0xFF6B7280),
+    return Builder(
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final mutedCol =
+            isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+        return Container(
+          height: height ?? 165,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF3F4F6),
+            borderRadius: BorderRadius.circular(12),
           ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              namaFile.isEmpty ? 'Bukti transfer' : namaFile,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFF6B7280),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.receipt_long_outlined,
+                size: 36,
+                color: mutedCol,
               ),
-            ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  namaFile.isEmpty ? 'Bukti transfer' : namaFile,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: mutedCol,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -76,10 +83,11 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
         ),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
+            final isDark = Theme.of(context).brightness == Brightness.dark;
             return Container(
               height: height ?? 165,
               width: double.infinity,
-              color: const Color(0xFFF3F4F6),
+              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF3F4F6),
               alignment: Alignment.center,
               child: const SizedBox(
                 width: 24,
@@ -164,11 +172,13 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
     return _buildPlaceholder(namaFile, height: height);
   }
 
-  void _lihatBuktiFull(BuildContext context, KonfirmasiItem item, String grupId) {
+  void _lihatBuktiFull(
+      BuildContext context, KonfirmasiItem item, String grupId) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -206,23 +216,34 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final borderCol =
+        isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB);
+    final textPrimary =
+        isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final textMuted =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+
     return ValueListenableBuilder<KasRootState>(
       valueListenable: kasStore,
       builder: (context, rootState, _) {
         final antrean = rootState.grupAktif.daftarKonfirmasi;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFFAFAFA),
+          backgroundColor: scaffoldBg,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFFAFAFA),
+            backgroundColor: scaffoldBg,
             elevation: 0,
             scrolledUnderElevation: 0,
             automaticallyImplyLeading: showBackButton,
-            iconTheme: const IconThemeData(color: Color(0xFF111827)),
-            title: const Text(
+            iconTheme: IconThemeData(color: textPrimary),
+            title: Text(
               'Konfirmasi pembayaran',
               style: TextStyle(
-                color: Color(0xFF111827),
+                color: textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -230,21 +251,21 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
           ),
           body: SafeArea(
             child: antrean.isEmpty
-                ? const Center(
+                ? Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.verified_outlined,
                           size: 48,
                           color: Color(0xFF9CA3AF),
                         ),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         Text(
                           'Tidak ada pembayaran yang menunggu konfirmasi',
                           style: TextStyle(
                             fontSize: 14,
-                            color: Color(0xFF6B7280),
+                            color: textMuted,
                           ),
                         ),
                       ],
@@ -262,9 +283,9 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
                       return Container(
                         padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: cardBg,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                          border: Border.all(color: borderCol),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,11 +294,15 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
                               children: [
                                 CircleAvatar(
                                   radius: 20,
-                                  backgroundColor: const Color(0xFFDBEAFE),
+                                  backgroundColor: isDark
+                                      ? const Color(0xFF1E3A8A)
+                                      : const Color(0xFFDBEAFE),
                                   child: Text(
                                     item.namaAnggota[0].toUpperCase(),
-                                    style: const TextStyle(
-                                      color: Color(0xFF1D4ED8),
+                                    style: TextStyle(
+                                      color: isDark
+                                          ? const Color(0xFF93C5FD)
+                                          : const Color(0xFF1D4ED8),
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -290,10 +315,10 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         item.namaAnggota,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
-                                          color: Color(0xFF111827),
+                                          color: textPrimary,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
@@ -301,9 +326,9 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
                                         '${formatRupiah(item.nominal)} • ${item.judulTagihan}',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
-                                          color: Color(0xFF6B7280),
+                                          color: textMuted,
                                         ),
                                       ),
                                     ],
@@ -339,8 +364,7 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
                                       ),
                                       decoration: BoxDecoration(
                                         color: Colors.black54,
-                                        borderRadius:
-                                            BorderRadius.circular(20),
+                                        borderRadius: BorderRadius.circular(20),
                                       ),
                                       child: const Text(
                                         'Ketuk untuk perbesar',
@@ -384,12 +408,17 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
                                       style: OutlinedButton.styleFrom(
                                         minimumSize:
                                             const Size(double.infinity, 46),
-                                        foregroundColor: const Color(0xFFB91C1C),
-                                        side: const BorderSide(
-                                          color: Color(0xFFFECACA),
+                                        foregroundColor: isDark
+                                            ? const Color(0xFFFCA5A5)
+                                            : const Color(0xFFB91C1C),
+                                        side: BorderSide(
+                                          color: isDark
+                                              ? const Color(0xFF991B1B)
+                                              : const Color(0xFFFECACA),
                                         ),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                       ),
                                       child: const Text(
@@ -411,19 +440,22 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
                                         KasSuccessDialog.show(
                                           context,
                                           title: 'Pembayaran Lunas!',
-                                          message: item.sumberDana == 'Dana pribadi'
+                                          message: item.sumberDana ==
+                                                  'Dana pribadi'
                                               ? '${item.namaAnggota} dikonfirmasi LUNAS! Pembayaran talangan pribadi telah diterima.'
                                               : '${item.namaAnggota} dikonfirmasi LUNAS! Saldo kas bertambah.',
                                         );
                                       },
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF074E3B),
+                                        backgroundColor:
+                                            const Color(0xFF074E3B),
                                         foregroundColor: Colors.white,
                                         minimumSize:
                                             const Size(double.infinity, 46),
                                         elevation: 0,
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                       ),
                                       child: const Text(
@@ -444,26 +476,34 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
                                   vertical: 12,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFF7ED),
+                                  color: isDark
+                                      ? const Color(0xFF451A03)
+                                      : const Color(0xFFFFF7ED),
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: const Color(0xFFFED7AA),
+                                    color: isDark
+                                        ? const Color(0xFF92400E)
+                                        : const Color(0xFFFED7AA),
                                   ),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.hourglass_top_rounded,
                                       size: 20,
-                                      color: Color(0xFFEA580C),
+                                      color: isDark
+                                          ? const Color(0xFFFCD34D)
+                                          : const Color(0xFFEA580C),
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         'Menunggu verifikasi oleh ${item.namaPenerima?.isNotEmpty == true ? item.namaPenerima : 'Bendahara'}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
-                                          color: Color(0xFFEA580C),
+                                          color: isDark
+                                              ? const Color(0xFFFDE68A)
+                                              : const Color(0xFFEA580C),
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
@@ -483,25 +523,36 @@ class KonfirmasiPembayaranScreen extends StatelessWidget {
   }
 
   Widget _buildMetaRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF111827),
-          ),
-        ),
-      ],
+    return Builder(
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: isDark
+                      ? const Color(0xFF94A3B8)
+                      : const Color(0xFF6B7280),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color:
+                    isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

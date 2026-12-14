@@ -20,9 +20,9 @@ TagihanKas tagihan({
   String id = 'tagihan',
   int total = 100000,
   int porsiLama = 33333,
+  String sumberDana = 'Kas grup',
   Map<String, int> porsi = const {'a': 33334, 'b': 33333, 'c': 33333},
   List<String> target = const [],
-  String sumberDana = 'Kas grup',
 }) =>
     TagihanKas(
       id: id,
@@ -253,6 +253,94 @@ void main() {
     expect(find.text('Rp 33.334'), findsWidgets);
     expect(find.textContaining('Khusus B'), findsNothing);
     expect(find.text('Rp 33.333'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'mode talangan mengecualikan penalang dari Bagi ke (contoh 90000 untuk A, B, C dengan A penalang)',
+      (tester) async {
+    siapkanLayar(tester, grup([anggota('a'), anggota('b'), anggota('c')]));
+    await tester.pumpWidget(const MaterialApp(home: BuatTagihanScreen()));
+
+    await tester.tap(find.text('Ada yang nalangin dulu'));
+    await tester.pumpAndSettle();
+
+    final harga = find.byWidgetPredicate((widget) =>
+        widget is TextField &&
+        (widget.decoration?.labelText?.startsWith('Nominal') ?? false));
+    await tester.ensureVisible(harga);
+    await tester.enterText(harga, '90000');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rata (2 orang)'), findsOneWidget);
+    expect(find.text('Rp 45.000'), findsNWidgets(2));
+
+    // Pindah ke Pilih anggota: A tidak muncul, B dan C muncul
+    await tester.tap(find.text('Pilih anggota'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilterChip, 'A'), findsNothing);
+    expect(find.widgetWithText(FilterChip, 'B'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'C'), findsOneWidget);
+
+    // Pindah sumber dana kembali ke Kas Bersama: A muncul lagi
+    await tester.tap(find.text('Ambil dari Kas Bersama'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rata (3 orang)'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'A'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'mode talangan 100000 untuk 3 orang non-penalang menjaga total porsi tepat 100000',
+      (tester) async {
+    siapkanLayar(
+        tester, grup([anggota('a'), anggota('b'), anggota('c'), anggota('d')]));
+    await tester.pumpWidget(const MaterialApp(home: BuatTagihanScreen()));
+
+    await tester.tap(find.text('Ada yang nalangin dulu'));
+    await tester.pumpAndSettle();
+
+    final harga = find.byWidgetPredicate((widget) =>
+        widget is TextField &&
+        (widget.decoration?.labelText?.startsWith('Nominal') ?? false));
+    await tester.ensureVisible(harga);
+    await tester.enterText(harga, '100000');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rata (3 orang)'), findsOneWidget);
+    expect(find.text('Rp 33.334'), findsOneWidget);
+    expect(find.text('Rp 33.333'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'mode talangan saat hanya ada 1 anggota (penalang saja) menampilkan validasi dan tidak crash',
+      (tester) async {
+    siapkanLayar(tester, grup([anggota('a')]));
+    await tester.pumpWidget(const MaterialApp(home: BuatTagihanScreen()));
+
+    await tester.tap(find.text('Ada yang nalangin dulu'));
+    await tester.pumpAndSettle();
+
+    final harga = find.byWidgetPredicate((widget) =>
+        widget is TextField &&
+        (widget.decoration?.labelText?.startsWith('Nominal') ?? false));
+    await tester.ensureVisible(harga);
+    await tester.enterText(harga, '50000');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rata (0 orang)'), findsOneWidget);
+    expect(find.text('Belum ada anggota lain selain penalang untuk ditagih.'),
+        findsOneWidget);
+
+    final simpanBtn = find.text('Simpan tagihan');
+    await tester.ensureVisible(simpanBtn);
+    await tester.tap(simpanBtn);
+    await tester.pump();
+
+    expect(find.text('Tidak ada anggota lain selain penalang untuk ditagih'),
+        findsOneWidget);
+    expect(kasStore.grupAktif.daftarTagihan, isEmpty);
     expect(tester.takeException(), isNull);
   });
 }

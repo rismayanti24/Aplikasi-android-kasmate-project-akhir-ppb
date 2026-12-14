@@ -45,6 +45,7 @@ class _KasEmptyStateState extends State<KasEmptyState>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -57,7 +58,9 @@ class _KasEmptyStateState extends State<KasEmptyState>
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
+                  color: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFF3F4F6),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Icon(
@@ -71,19 +74,21 @@ class _KasEmptyStateState extends State<KasEmptyState>
             Text(
               widget.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF111827),
+                color:
+                    isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827),
               ),
             ),
             const SizedBox(height: 6),
             Text(
               widget.subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: Color(0xFF6B7280),
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
                 height: 1.4,
               ),
             ),

@@ -30,20 +30,26 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   InputDecoration _inputDecoration(String hint, {Widget? suffixIcon}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
+      hintStyle: const TextStyle(color: Color(0xFF6B7280), fontSize: 14),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       suffixIcon: suffixIcon,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+        borderSide: BorderSide(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _primaryGreen, width: 1.5),
+        borderSide: BorderSide(
+          color: isDark ? const Color(0xFF34D399) : _primaryGreen,
+          width: 1.5,
+        ),
       ),
     );
   }
@@ -72,9 +78,10 @@ class _LoginScreenState extends State<LoginScreen> {
         if (profilData != null) {
           simpanProfil(profilData);
         } else {
-          final defaultNama = (user.displayName != null && user.displayName!.isNotEmpty)
-              ? user.displayName!
-              : (user.email?.split('@').first ?? 'Pengguna');
+          final defaultNama =
+              (user.displayName != null && user.displayName!.isNotEmpty)
+                  ? user.displayName!
+                  : (user.email?.split('@').first ?? 'Pengguna');
           final baru = Pengguna(
             id: user.uid,
             nama: defaultNama,
@@ -115,17 +122,22 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _dialogLupaPassword() {
-    final emailResetCtrl = TextEditingController(text: _emailController.text.trim());
+    final emailResetCtrl =
+        TextEditingController(text: _emailController.text.trim());
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.lock_reset_rounded, color: _primaryGreen),
-            SizedBox(width: 8),
-            Text(
+            Icon(
+              Icons.lock_reset_rounded,
+              color: isDark ? const Color(0xFF34D399) : _primaryGreen,
+            ),
+            const SizedBox(width: 8),
+            const Text(
               'Lupa Kata Sandi?',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
@@ -135,9 +147,13 @@ class _LoginScreenState extends State<LoginScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Masukkan email akun kamu. Kami akan mengirimkan tautan untuk mereset kata sandi.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+              style: TextStyle(
+                fontSize: 13,
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -148,10 +164,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 labelText: 'Email Akun',
                 hintText: 'nama@email.com',
                 filled: true,
-                fillColor: const Color(0xFFF8FAFC),
+                fillColor:
+                    isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  borderSide: BorderSide(
+                    color: isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
+                  ),
                 ),
               ),
             ),
@@ -172,7 +193,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Tautan reset kata sandi telah dikirim ke $emailTarget'),
+                      content: Text(
+                          'Tautan reset kata sandi telah dikirim ke $emailTarget'),
                       backgroundColor: _primaryGreen,
                       behavior: SnackBarBehavior.floating,
                     ),
@@ -193,7 +215,8 @@ class _LoginScreenState extends State<LoginScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: _primaryGreen,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Kirim Email'),
           ),
@@ -213,12 +236,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final textPrimary =
+        isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final textMuted =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: scaffoldBg,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF111827)),
+        iconTheme: IconThemeData(color: textPrimary),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -227,26 +259,26 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Selamat datang kembali',
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF111827),
+                  color: textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Masuk untuk melihat kas dan tagihan grup kamu',
-                style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+                style: TextStyle(fontSize: 14, color: textMuted),
               ),
               const SizedBox(height: 28),
-              const Text(
+              Text(
                 'Email',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF111827),
+                  color: textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -256,12 +288,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: _inputDecoration('nama@email.com'),
               ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'Kata sandi',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF111827),
+                  color: textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -271,6 +303,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: _inputDecoration(
                   'Kata sandi kamu',
                   suffixIcon: IconButton(
+                    tooltip: 'Tampilkan atau sembunyikan kata sandi',
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_outlined
@@ -291,7 +328,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: _dialogLupaPassword,
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
-                    foregroundColor: _primaryGreen,
+                    minimumSize: const Size(48, 48),
+                    foregroundColor: accentGreen,
                   ),
                   child: const Text(
                     'Lupa kata sandi?',
@@ -333,10 +371,10 @@ class _LoginScreenState extends State<LoginScreen> {
               Center(
                 child: TextButton(
                   onPressed: _masukSebagaiTamu,
-                  child: const Text(
+                  child: Text(
                     'Masuk sebagai Tamu (Demo Mode)',
                     style: TextStyle(
-                      color: Color(0xFF6B7280),
+                      color: textMuted,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -347,11 +385,12 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'Belum punya akun? ',
-                    style: TextStyle(color: Color(0xFF6B7280), fontSize: 13),
+                    style: TextStyle(color: textMuted, fontSize: 13),
                   ),
                   GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -360,12 +399,22 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       );
                     },
-                    child: const Text(
-                      'Daftar',
-                      style: TextStyle(
-                        color: Color(0xFF2563EB),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Daftar',
+                          style: TextStyle(
+                            color: isDark
+                                ? const Color(0xFF60A5FA)
+                                : const Color(0xFF2563EB),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),

@@ -175,10 +175,8 @@ class FirestoreService {
     try {
       final col = _groupsCol;
       if (col == null) return null;
-      final query = await col
-          .where('kodeUndangan', isEqualTo: target)
-          .limit(1)
-          .get();
+      final query =
+          await col.where('kodeUndangan', isEqualTo: target).limit(1).get();
 
       if (query.docs.isEmpty) return null;
 
@@ -218,11 +216,7 @@ class FirestoreService {
       cacheBuktiLokal(grupId, buktiId, base64Data);
       final col = _groupsCol;
       if (col == null) return;
-      await col
-          .doc(grupId)
-          .collection('bukti_transfer')
-          .doc(buktiId)
-          .set({
+      await col.doc(grupId).collection('bukti_transfer').doc(buktiId).set({
         'id': buktiId,
         'base64': base64Data,
         'namaFile': namaFile,
@@ -244,11 +238,8 @@ class FirestoreService {
     try {
       final col = _groupsCol;
       if (col == null) return null;
-      final doc = await col
-          .doc(grupId)
-          .collection('bukti_transfer')
-          .doc(buktiId)
-          .get();
+      final doc =
+          await col.doc(grupId).collection('bukti_transfer').doc(buktiId).get();
       if (doc.exists && doc.data() != null) {
         final data = doc.data()!;
         final b64 = data['base64'] as String?;
@@ -274,11 +265,7 @@ class FirestoreService {
       if (col == null) return;
       final ms = notifikasi.createdAt?.millisecondsSinceEpoch ??
           DateTime.now().millisecondsSinceEpoch;
-      await col
-          .doc(grupId)
-          .collection('notifikasi')
-          .doc(notifikasi.id)
-          .set({
+      await col.doc(grupId).collection('notifikasi').doc(notifikasi.id).set({
         'id': notifikasi.id,
         'judul': notifikasi.judul,
         'pesan': notifikasi.pesan,
@@ -289,7 +276,9 @@ class FirestoreService {
         'nominal': notifikasi.nominal,
         'terkaitId': notifikasi.terkaitId,
         'timestamp': ms,
-        'createdAt': FieldValue.serverTimestamp(),
+        'createdAt': notifikasi.createdAt != null
+            ? Timestamp.fromDate(notifikasi.createdAt!)
+            : FieldValue.serverTimestamp(),
         'pengirimUid': notifikasi.pengirimUid,
       }, SetOptions(merge: true));
     } catch (e) {
@@ -302,11 +291,7 @@ class FirestoreService {
     if (grupId.isEmpty) return const Stream.empty();
     final col = _groupsCol;
     if (col == null) return const Stream.empty();
-    return col
-        .doc(grupId)
-        .collection('notifikasi')
-        .snapshots()
-        .map((snapshot) {
+    return col.doc(grupId).collection('notifikasi').snapshots().map((snapshot) {
       final list = snapshot.docs.map((doc) {
         final data = doc.data();
         final rawTipe = data['tipe'] as String? ?? 'tagihanBaru';
@@ -679,7 +664,8 @@ class FirestoreService {
         createdAt = rawCreatedAt.toDate();
       } else if (rawCreatedAt is int) {
         createdAt = DateTime.fromMillisecondsSinceEpoch(rawCreatedAt);
-      } else if (map['id'] is String && (map['id'] as String).startsWith('n_')) {
+      } else if (map['id'] is String &&
+          (map['id'] as String).startsWith('n_')) {
         final ms = int.tryParse((map['id'] as String).substring(2));
         if (ms != null) createdAt = DateTime.fromMillisecondsSinceEpoch(ms);
       }

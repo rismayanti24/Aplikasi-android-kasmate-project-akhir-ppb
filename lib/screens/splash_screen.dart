@@ -56,8 +56,9 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
       body: SafeArea(
         child: Center(
           child: Column(
@@ -98,8 +99,11 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Column(
                   children: [
                     Shimmer.fromColors(
-                      baseColor: const Color(0xFF111827),
-                      highlightColor: _primaryGreen,
+                      baseColor: isDark
+                          ? const Color(0xFFF8FAFC)
+                          : const Color(0xFF111827),
+                      highlightColor:
+                          isDark ? const Color(0xFF34D399) : _primaryGreen,
                       period: const Duration(seconds: 2),
                       child: const Text(
                         'KasMate',
@@ -111,12 +115,14 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Kelola Kas & Patungan Jadi Lebih Mudah',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF6B7280),
+                        color: isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF6B7280),
                       ),
                     ),
                   ],

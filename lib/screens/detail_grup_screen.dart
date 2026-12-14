@@ -27,17 +27,21 @@ class DetailGrupScreen extends StatelessWidget {
 
   void _dialogEditNama(BuildContext context, GrupKas grup) {
     final ctrl = TextEditingController(text: grup.namaGrup);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.edit_note_rounded, color: _primaryGreen),
-            SizedBox(width: 8),
-            Text(
+            Icon(
+              Icons.edit_note_rounded,
+              color: isDark ? const Color(0xFF34D399) : _primaryGreen,
+            ),
+            const SizedBox(width: 8),
+            const Text(
               'Edit Nama Grup',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
@@ -50,10 +54,14 @@ class DetailGrupScreen extends StatelessWidget {
             labelText: 'Nama Grup',
             hintText: 'Contoh: Kas Kos 2B',
             filled: true,
-            fillColor: const Color(0xFFF8FAFC),
+            fillColor:
+                isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              borderSide: BorderSide(
+                color:
+                    isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+              ),
             ),
           ),
         ),
@@ -79,7 +87,8 @@ class DetailGrupScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: _primaryGreen,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Simpan'),
           ),
@@ -92,17 +101,21 @@ class DetailGrupScreen extends StatelessWidget {
     final namaCtrl = TextEditingController();
     final waCtrl = TextEditingController();
     final waKey = GlobalKey<FormFieldState<String>>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.person_add_rounded, color: _primaryGreen),
-            SizedBox(width: 8),
-            Text(
+            Icon(
+              Icons.person_add_rounded,
+              color: isDark ? const Color(0xFF34D399) : _primaryGreen,
+            ),
+            const SizedBox(width: 8),
+            const Text(
               'Tambah Anggota Baru',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
@@ -118,10 +131,15 @@ class DetailGrupScreen extends StatelessWidget {
                 labelText: 'Nama Anggota',
                 hintText: 'Contoh: Ahmad Budi',
                 filled: true,
-                fillColor: const Color(0xFFF8FAFC),
+                fillColor:
+                    isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  borderSide: BorderSide(
+                    color: isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
+                  ),
                 ),
               ),
             ),
@@ -136,10 +154,15 @@ class DetailGrupScreen extends StatelessWidget {
                 labelText: 'Nomor WhatsApp (opsional)',
                 hintText: '081234567890 / +6281234567890',
                 filled: true,
-                fillColor: const Color(0xFFF8FAFC),
+                fillColor:
+                    isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  borderSide: BorderSide(
+                    color: isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
+                  ),
                 ),
               ),
             ),
@@ -171,7 +194,8 @@ class DetailGrupScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: _primaryGreen,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Tambah'),
           ),
@@ -182,13 +206,15 @@ class DetailGrupScreen extends StatelessWidget {
 
   void _dialogHapusAnggota(
       BuildContext context, AnggotaKas anggota, String grupNama) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (anggota.tagihan > 0) {
       // Step 4.1 (Poin 28): Dialog proteksi tunggakan
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: const Row(
             children: [
               Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626)),
@@ -207,44 +233,64 @@ class DetailGrupScreen extends StatelessWidget {
             children: [
               Text(
                 '${anggota.nama} masih memiliki kewajiban tagihan di grup $grupNama.',
-                style: const TextStyle(color: Color(0xFF475569), fontSize: 14),
+                style: TextStyle(
+                  color: isDark
+                      ? const Color(0xFFCBD5E1)
+                      : const Color(0xFF475569),
+                  fontSize: 14,
+                ),
               ),
               const SizedBox(height: 12),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF2F2),
+                  color: isDark
+                      ? const Color(0xFF450A0A)
+                      : const Color(0xFFFEF2F2),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFFECACA)),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFF991B1B)
+                        : const Color(0xFFFECACA),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Sisa Tagihan Belum Dibayar:',
                       style: TextStyle(
                         fontSize: 11,
-                        color: Color(0xFF991B1B),
+                        color: isDark
+                            ? const Color(0xFFFCA5A5)
+                            : const Color(0xFF991B1B),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       formatRupiah(anggota.tagihan),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFDC2626),
+                        color: isDark
+                            ? const Color(0xFFFCA5A5)
+                            : const Color(0xFFDC2626),
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Minta anggota melunasi tagihannya terlebih dahulu sebelum dikeluarkan agar pembukuan kas tetap seimbang.',
-                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark
+                      ? const Color(0xFF94A3B8)
+                      : const Color(0xFF64748B),
+                ),
               ),
             ],
           ),
@@ -255,10 +301,12 @@ class DetailGrupScreen extends StatelessWidget {
                   Navigator.pop(ctx);
                   kasStore.kirimTagihanWhatsApp(anggota);
                 },
-                icon: const Icon(Icons.chat_outlined, size: 16, color: Color(0xFF10B981)),
+                icon: const Icon(Icons.chat_outlined,
+                    size: 16, color: Color(0xFF10B981)),
                 label: const Text(
                   'Tagih via WA',
-                  style: TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      color: Color(0xFF10B981), fontWeight: FontWeight.w600),
                 ),
               ),
             TextButton(
@@ -284,20 +332,23 @@ class DetailGrupScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Row(
           children: [
             Icon(Icons.person_remove_rounded, color: Color(0xFFB91C1C)),
             SizedBox(width: 8),
             Expanded(
-              child: Text('Keluarkan Anggota dari Grup', style: TextStyle(fontWeight: FontWeight.w700)),
+              child: Text('Keluarkan Anggota dari Grup',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
             ),
           ],
         ),
         content: Text(
           'Yakin ingin mengeluarkan "${anggota.nama}" dari grup $grupNama?',
-          style: const TextStyle(color: Color(0xFF475569)),
+          style: TextStyle(
+            color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+          ),
         ),
         actions: [
           TextButton(
@@ -320,7 +371,8 @@ class DetailGrupScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFB91C1C),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Keluarkan'),
           ),
@@ -331,10 +383,11 @@ class DetailGrupScreen extends StatelessWidget {
 
   void _dialogKonfirmasiHapusPaksa(
       BuildContext context, AnggotaKas anggota, String grupNama) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Row(
           children: [
@@ -350,7 +403,10 @@ class DetailGrupScreen extends StatelessWidget {
         ),
         content: Text(
           'Jika dikeluarkan sekarang, tunggakan ${formatRupiah(anggota.tagihan)} milik "${anggota.nama}" tidak akan dapat ditagih lagi di aplikasi. Lanjutkan pengeluaran?',
-          style: const TextStyle(color: Color(0xFF475569), fontSize: 13),
+          style: TextStyle(
+            color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+            fontSize: 13,
+          ),
         ),
         actions: [
           TextButton(
@@ -373,7 +429,8 @@ class DetailGrupScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFB91C1C),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Ya, Keluarkan'),
           ),
@@ -384,23 +441,27 @@ class DetailGrupScreen extends StatelessWidget {
 
   void _dialogGantiBendahara(
       BuildContext context, AnggotaKas target, GrupKas grup) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Row(
           children: [
             Icon(Icons.swap_horiz_rounded, color: Color(0xFF2563EB)),
             SizedBox(width: 8),
             Expanded(
-              child: Text('Serahkan Bendahara?', style: TextStyle(fontWeight: FontWeight.w700)),
+              child: Text('Serahkan Bendahara?',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
             ),
           ],
         ),
         content: Text(
           'Apakah kamu yakin ingin menyerahkan tanggung jawab bendahara kepada "${target.nama}"?\n\nSetelah ini, peran bendahara akan berpindah dan kamu akan menjadi anggota biasa.',
-          style: const TextStyle(color: Color(0xFF475569)),
+          style: TextStyle(
+            color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+          ),
         ),
         actions: [
           TextButton(
@@ -413,7 +474,8 @@ class DetailGrupScreen extends StatelessWidget {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Peran bendahara berhasil diserahkan kepada ${target.nama}'),
+                  content: Text(
+                      'Peran bendahara berhasil diserahkan kepada ${target.nama}'),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -421,7 +483,8 @@ class DetailGrupScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2563EB),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Ya, Serahkan'),
           ),
@@ -432,8 +495,9 @@ class DetailGrupScreen extends StatelessWidget {
 
   void _dialogPilihBendaharaBaru(BuildContext context, GrupKas grup) {
     final kandidat = grup.anggota.where((a) {
-      final isAnggotaBendahara = a.nama.toLowerCase() == grup.bendahara.toLowerCase() ||
-          (grup.bendaharaUid != null && a.uid == grup.bendaharaUid);
+      final isAnggotaBendahara =
+          a.nama.toLowerCase() == grup.bendahara.toLowerCase() ||
+              (grup.bendaharaUid != null && a.uid == grup.bendaharaUid);
       return !isAnggotaBendahara;
     }).toList();
 
@@ -447,9 +511,10 @@ class DetailGrupScreen extends StatelessWidget {
       return;
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -464,9 +529,13 @@ class DetailGrupScreen extends StatelessWidget {
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Pilih anggota yang akan menggantikan peran bendahara di grup ini:',
-              style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+              style: TextStyle(
+                fontSize: 13,
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
+              ),
             ),
             const SizedBox(height: 16),
             ...kandidat.map(
@@ -475,11 +544,14 @@ class DetailGrupScreen extends StatelessWidget {
                   backgroundColor: a.avatarColor,
                   child: Text(
                     a.nama.isNotEmpty ? a.nama[0].toUpperCase() : '?',
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
                   ),
                 ),
-                title: Text(a.nama, style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(a.noWa.isNotEmpty ? a.noWa : 'Tanpa no. WA', style: const TextStyle(fontSize: 12)),
+                title: Text(a.nama,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(a.noWa.isNotEmpty ? a.noWa : 'Tanpa no. WA',
+                    style: const TextStyle(fontSize: 12)),
                 trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -497,7 +569,8 @@ class DetailGrupScreen extends StatelessWidget {
     if (kasStore.daftarGrup.length <= 1) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Tidak bisa menghapus satu-satunya grup yang kamu miliki!'),
+          content:
+              Text('Tidak bisa menghapus satu-satunya grup yang kamu miliki!'),
           backgroundColor: Color(0xFFB91C1C),
           behavior: SnackBarBehavior.floating,
         ),
@@ -505,10 +578,11 @@ class DetailGrupScreen extends StatelessWidget {
       return;
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Row(
           children: [
@@ -542,7 +616,8 @@ class DetailGrupScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFB91C1C),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Ya, Hapus'),
           ),
@@ -552,22 +627,27 @@ class DetailGrupScreen extends StatelessWidget {
   }
 
   void _dialogKeluarGrup(BuildContext context, GrupKas grup) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (kasStore.isBendahara(grup) && grup.anggota.length > 1) {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: const Row(
             children: [
               Icon(Icons.shield_outlined, color: Color(0xFFDC2626)),
               SizedBox(width: 8),
-              Text('Tidak Bisa Keluar', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text('Tidak Bisa Keluar',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
             ],
           ),
-          content: const Text(
+          content: Text(
             'Kamu adalah bendahara grup ini. Silakan serahkan peran bendahara ke anggota lain terlebih dahulu sebelum keluar.',
-            style: TextStyle(color: Color(0xFF475569)),
+            style: TextStyle(
+              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+            ),
           ),
           actions: [
             TextButton(
@@ -594,7 +674,7 @@ class DetailGrupScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Row(
           children: [
@@ -628,7 +708,8 @@ class DetailGrupScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFB91C1C),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Keluar'),
           ),
@@ -639,6 +720,17 @@ class DetailGrupScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final borderCol =
+        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final textPrimary = isDark ? const Color(0xFFF8FAFC) : _darkBg;
+    final textMuted =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
+
     return ValueListenableBuilder<KasRootState>(
       valueListenable: kasStore,
       builder: (context, rootState, _) {
@@ -647,9 +739,9 @@ class DetailGrupScreen extends StatelessWidget {
         final isKasResmi = grup.tipeGrup == 'kasResmi';
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8FAFC),
+          backgroundColor: scaffoldBg,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFF8FAFC),
+            backgroundColor: scaffoldBg,
             elevation: 0,
             scrolledUnderElevation: 0,
             centerTitle: true,
@@ -660,18 +752,19 @@ class DetailGrupScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardBg,
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(color: borderCol),
                   ),
-                  child: const Icon(Icons.arrow_back_rounded, color: _darkBg, size: 20),
+                  child: Icon(Icons.arrow_back_rounded,
+                      color: textPrimary, size: 20),
                 ),
               ),
             ),
-            title: const Text(
+            title: Text(
               'Detail Grup',
               style: TextStyle(
-                color: _darkBg,
+                color: textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.3,
@@ -694,11 +787,12 @@ class DetailGrupScreen extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: cardBg,
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: borderCol),
                     ),
-                    child: const Icon(Icons.qr_code_2_rounded, size: 20, color: _darkBg),
+                    child: Icon(Icons.qr_code_2_rounded,
+                        size: 20, color: textPrimary),
                   ),
                 ),
               ),
@@ -715,7 +809,11 @@ class DetailGrupScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF064E3B), Color(0xFF047857), Color(0xFF0F766E)],
+                      colors: [
+                        Color(0xFF064E3B),
+                        Color(0xFF047857),
+                        Color(0xFF0F766E)
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -731,65 +829,78 @@ class DetailGrupScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  isKasResmi ? Icons.account_balance_rounded : Icons.splitscreen_rounded,
-                                  size: 13,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  isKasResmi ? 'Kas Resmi' : 'Patungan',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          InkWell(
-                            onTap: () => _salinKodeUndangan(context, grup.kodeUndangan),
-                            borderRadius: BorderRadius.circular(16),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(16),
+                                color: Colors.white.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(20),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.key_rounded, size: 12, color: Colors.white70),
-                                  const SizedBox(width: 4),
+                                  Icon(
+                                    isKasResmi
+                                        ? Icons.account_balance_rounded
+                                        : Icons.splitscreen_rounded,
+                                    size: 13,
+                                    color: Colors.white,
+                                  ),
+                                  const SizedBox(width: 5),
                                   Text(
-                                    grup.kodeUndangan,
+                                    isKasResmi ? 'Kas Resmi' : 'Patungan',
                                     style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
                                       color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 12,
-                                      letterSpacing: 1.2,
                                     ),
                                   ),
-                                  const SizedBox(width: 4),
-                                  const Icon(Icons.copy_rounded, size: 12, color: Colors.white),
                                 ],
                               ),
                             ),
-                          ),
-                        ],
+                            InkWell(
+                              onTap: () => _salinKodeUndangan(
+                                  context, grup.kodeUndangan),
+                              borderRadius: BorderRadius.circular(16),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.key_rounded,
+                                        size: 12, color: Colors.white70),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      grup.kodeUndangan,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12,
+                                        letterSpacing: 1.2,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    const Icon(Icons.copy_rounded,
+                                        size: 12, color: Colors.white),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 18),
                       Text(
@@ -803,7 +914,9 @@ class DetailGrupScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        isKasResmi ? 'Total Saldo Kas Grup' : 'Total Tagihan Patungan',
+                        isKasResmi
+                            ? 'Total Saldo Kas Grup'
+                            : 'Total Tagihan Patungan',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.white.withValues(alpha: 0.75),
@@ -811,7 +924,8 @@ class DetailGrupScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        formatRupiah(isKasResmi ? grup.saldo : grup.pengeluaran),
+                        formatRupiah(
+                            isKasResmi ? grup.saldo : grup.pengeluaran),
                         style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
@@ -820,7 +934,8 @@ class DetailGrupScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
@@ -828,19 +943,31 @@ class DetailGrupScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.star_rounded, size: 14, color: Color(0xFFFDE047)),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Bendahara: ${grup.bendahara}',
-                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                                ),
-                              ],
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.star_rounded,
+                                      size: 14, color: Color(0xFFFDE047)),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      'Bendahara: ${grup.bendahara}',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               '${grup.anggota.length} Anggota',
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12),
+                              style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  fontSize: 12),
                             ),
                           ],
                         ),
@@ -853,43 +980,55 @@ class DetailGrupScreen extends StatelessWidget {
 
                 // ==================== CIRCULAR QUICK ACTION ROW ====================
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildQuickActionCircle(
-                      icon: Icons.copy_rounded,
-                      label: 'Salin Kode',
-                      onTap: () => _salinKodeUndangan(context, grup.kodeUndangan),
+                    Expanded(
+                      child: _buildQuickActionCircle(
+                        icon: Icons.copy_rounded,
+                        label: 'Salin Kode',
+                        onTap: () =>
+                            _salinKodeUndangan(context, grup.kodeUndangan),
+                      ),
                     ),
-                    _buildQuickActionCircle(
-                      icon: Icons.qr_code_2_rounded,
-                      label: 'Kode QR',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => QrGrupScreen(grup: grup),
-                          ),
-                        );
-                      },
+                    Expanded(
+                      child: _buildQuickActionCircle(
+                        icon: Icons.qr_code_2_rounded,
+                        label: 'Kode QR',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => QrGrupScreen(grup: grup),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                    _buildQuickActionCircle(
-                      icon: Icons.share_rounded,
-                      label: 'Kirim WA',
-                      onTap: () => kasStore.bagikanUndanganGrupWhatsApp(grup),
+                    Expanded(
+                      child: _buildQuickActionCircle(
+                        icon: Icons.share_rounded,
+                        label: 'Kirim WA',
+                        onTap: () => kasStore.bagikanUndanganGrupWhatsApp(grup),
+                      ),
                     ),
                     if (isKasResmi && isBendahara)
-                      _buildQuickActionCircle(
-                        icon: Icons.add_card_rounded,
-                        label: 'Setor Kas',
-                        onTap: () => tampilkanDialogSetoran(context, grup),
+                      Expanded(
+                        child: _buildQuickActionCircle(
+                          icon: Icons.add_card_rounded,
+                          label: 'Setor Kas',
+                          onTap: () => tampilkanDialogSetoran(context, grup),
+                        ),
                       )
                     else if (!isKasResmi)
-                      _buildQuickActionCircle(
-                        icon: Icons.receipt_long_rounded,
-                        label: 'Split Bill',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const BuatTagihanScreen()),
+                      Expanded(
+                        child: _buildQuickActionCircle(
+                          icon: Icons.receipt_long_rounded,
+                          label: 'Split Bill',
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const BuatTagihanScreen()),
+                          ),
                         ),
                       ),
                   ],
@@ -901,47 +1040,59 @@ class DetailGrupScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.circular(8),
+                    Flexible(
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? const Color(0xFF064E3B)
+                                  : const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(Icons.people_alt_rounded,
+                                size: 16, color: accentGreen),
                           ),
-                          child: const Icon(Icons.people_alt_rounded, size: 16, color: _primaryGreen),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Anggota Grup (${grup.anggota.length})',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: _darkBg,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              'Anggota Grup (${grup.anggota.length})',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: textPrimary,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     InkWell(
                       onTap: () => _dialogTambahAnggota(context),
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: _primaryGreen.withValues(alpha: 0.08),
+                          color: isDark
+                              ? accentGreen.withValues(alpha: 0.14)
+                              : _primaryGreen.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.add_rounded, size: 16, color: _primaryGreen),
-                            SizedBox(width: 4),
+                            Icon(Icons.add_rounded,
+                                size: 16, color: accentGreen),
+                            const SizedBox(width: 4),
                             Text(
                               'Tambah',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: _primaryGreen,
+                                color: accentGreen,
                               ),
                             ),
                           ],
@@ -963,19 +1114,21 @@ class DetailGrupScreen extends StatelessWidget {
                     final isCurrent = anggota.nama.toLowerCase() ==
                         kasStore.currentUserNama.toLowerCase();
                     final isAnggotaBendahara = anggota.nama.toLowerCase() ==
-                        grup.bendahara.toLowerCase() ||
-                        (grup.bendaharaUid != null && anggota.uid == grup.bendaharaUid);
+                            grup.bendahara.toLowerCase() ||
+                        (grup.bendaharaUid != null &&
+                            anggota.uid == grup.bendaharaUid);
                     final isMenunggu = anggota.status == StatusBayar.menunggu;
                     final isLunas = anggota.status == StatusBayar.lunas;
-                    final isAdaTagihan = anggota.tagihan > 0;
+                    final tagihanEfektif = kasStore.tagihanEfektif(anggota);
+                    final isAdaTagihan = tagihanEfektif > 0;
                     final isBebas = !isLunas && !isMenunggu && !isAdaTagihan;
 
                     return Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: cardBg,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: borderCol),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.02),
@@ -984,201 +1137,276 @@ class DetailGrupScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: Row(
+                      child: Column(
                         children: [
-                          // Avatar with ring & initials
-                          Stack(
+                          Row(
                             children: [
-                              CircleAvatar(
-                                radius: 22,
-                                backgroundColor: anggota.avatarColor,
-                                child: Text(
-                                  anggota.nama.isNotEmpty ? anggota.nama[0].toUpperCase() : '?',
-                                  style: const TextStyle(
-                                    color: Color(0xFF1E293B),
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ),
-                              if (!isBebas)
-                                Positioned(
-                                  right: 0,
-                                  bottom: 0,
-                                  child: Container(
-                                    width: 15,
-                                    height: 15,
-                                    decoration: BoxDecoration(
-                                      color: isLunas
-                                          ? _emerald
-                                          : (isMenunggu
-                                              ? const Color(0xFFF59E0B)
-                                              : const Color(0xFFDC2626)),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.white, width: 2),
-                                    ),
-                                    child: Center(
-                                      child: Icon(
-                                        isLunas
-                                            ? Icons.check
-                                            : (isMenunggu
-                                                ? Icons.hourglass_top_rounded
-                                                : Icons.priority_high_rounded),
-                                        size: isMenunggu ? 8 : 9,
-                                        color: Colors.white,
+                              // Avatar with ring & initials
+                              Stack(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 22,
+                                    backgroundColor: anggota.avatarColor,
+                                    child: Text(
+                                      anggota.nama.isNotEmpty
+                                          ? anggota.nama[0].toUpperCase()
+                                          : '?',
+                                      style: const TextStyle(
+                                        color: Color(0xFF1E293B),
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 15,
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(width: 12),
-                          // Nama & Badges
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        anggota.nama,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
-                                          color: _darkBg,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    if (isAnggotaBendahara) ...[
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  if (!isBebas)
+                                    Positioned(
+                                      right: 0,
+                                      bottom: 0,
+                                      child: Container(
+                                        width: 15,
+                                        height: 15,
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFFEF3C7),
-                                          borderRadius: BorderRadius.circular(6),
+                                          color: isLunas
+                                              ? _emerald
+                                              : (isMenunggu
+                                                  ? const Color(0xFFF59E0B)
+                                                  : const Color(0xFFDC2626)),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                              color: cardBg, width: 2),
                                         ),
-                                        child: const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(Icons.star_rounded, size: 10, color: Color(0xFFB45309)),
-                                            SizedBox(width: 2),
-                                            Text(
-                                              'Bendahara',
+                                        child: Center(
+                                          child: Icon(
+                                            isLunas
+                                                ? Icons.check
+                                                : (isMenunggu
+                                                    ? Icons
+                                                        .hourglass_top_rounded
+                                                    : Icons
+                                                        .priority_high_rounded),
+                                            size: isMenunggu ? 8 : 9,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(width: 12),
+                              // Nama & Badges
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 4,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        Text(
+                                          anggota.nama,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: textPrimary,
+                                          ),
+                                        ),
+                                        if (isAnggotaBendahara)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: isDark
+                                                  ? const Color(0xFF451A03)
+                                                  : const Color(0xFFFEF3C7),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.star_rounded,
+                                                  size: 10,
+                                                  color: isDark
+                                                      ? const Color(0xFFFCD34D)
+                                                      : const Color(0xFFB45309),
+                                                ),
+                                                const SizedBox(width: 2),
+                                                Text(
+                                                  'Bendahara',
+                                                  style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: isDark
+                                                        ? const Color(
+                                                            0xFFFCD34D)
+                                                        : const Color(
+                                                            0xFFB45309),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        if (isCurrent && !isAnggotaBendahara)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: isDark
+                                                  ? const Color(0xFF064E3B)
+                                                  : const Color(0xFFDCFCE7),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              'Kamu',
                                               style: TextStyle(
                                                 fontSize: 10,
                                                 fontWeight: FontWeight.w700,
-                                                color: Color(0xFFB45309),
+                                                color: isDark
+                                                    ? const Color(0xFF6EE7B7)
+                                                    : const Color(0xFF15803D),
                                               ),
                                             ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                    if (isCurrent && !isAnggotaBendahara) ...[
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFDCFCE7),
-                                          borderRadius: BorderRadius.circular(6),
-                                        ),
-                                        child: const Text(
-                                          'Kamu',
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w700,
-                                            color: Color(0xFF15803D),
+                                          ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      anggota.noWa.isNotEmpty
+                                          ? anggota.noWa
+                                          : 'Tanpa nomor WhatsApp',
+                                      style: TextStyle(
+                                          fontSize: 12, color: textMuted),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: isLunas
+                                        ? (isDark
+                                            ? const Color(0xFF064E3B)
+                                            : const Color(0xFFDCFCE7))
+                                        : (isMenunggu
+                                            ? (isDark
+                                                ? const Color(0xFF451A03)
+                                                : const Color(0xFFFEF3C7))
+                                            : (isAdaTagihan
+                                                ? (isDark
+                                                    ? const Color(0xFF450A0A)
+                                                    : const Color(0xFFFEE2E2))
+                                                : (isDark
+                                                    ? const Color(0xFF334155)
+                                                    : const Color(
+                                                        0xFFF1F5F9)))),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    isLunas
+                                        ? 'Lunas'
+                                        : (isMenunggu
+                                            ? 'Menunggu'
+                                            : (isAdaTagihan
+                                                ? formatRupiah(tagihanEfektif)
+                                                : 'Bebas')),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: isLunas
+                                          ? (isDark
+                                              ? const Color(0xFF6EE7B7)
+                                              : const Color(0xFF15803D))
+                                          : (isMenunggu
+                                              ? (isDark
+                                                  ? const Color(0xFFFCD34D)
+                                                  : const Color(0xFFB45309))
+                                              : (isAdaTagihan
+                                                  ? (isDark
+                                                      ? const Color(0xFFFCA5A5)
+                                                      : const Color(0xFFB91C1C))
+                                                  : textMuted)),
+                                    ),
+                                  ),
+                                ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (isAdaTagihan && anggota.noWa.isNotEmpty)
+                                      InkWell(
+                                        onTap: () => kasStore
+                                            .kirimTagihanWhatsApp(anggota),
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6, vertical: 4),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                  Icons
+                                                      .chat_bubble_outline_rounded,
+                                                  size: 12,
+                                                  color: accentGreen),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Tagih WA',
+                                                style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: accentGreen),
+                                              ),
+                                            ],
                                           ),
                                         ),
+                                      ),
+                                    if (isBendahara && !isAnggotaBendahara) ...[
+                                      const SizedBox(width: 4),
+                                      IconButton(
+                                        tooltip: 'Serahkan Bendahara',
+                                        visualDensity: VisualDensity.compact,
+                                        constraints: const BoxConstraints(),
+                                        padding: const EdgeInsets.all(4),
+                                        icon: const Icon(
+                                            Icons.swap_horiz_rounded,
+                                            size: 20,
+                                            color: Color(0xFF2563EB)),
+                                        onPressed: () => _dialogGantiBendahara(
+                                            context, anggota, grup),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Keluarkan Anggota dari Grup',
+                                        visualDensity: VisualDensity.compact,
+                                        constraints: const BoxConstraints(),
+                                        padding: const EdgeInsets.all(4),
+                                        icon: const Icon(
+                                            Icons.remove_circle_outline_rounded,
+                                            size: 18,
+                                            color: Color(0xFF94A3B8)),
+                                        onPressed: () => _dialogHapusAnggota(
+                                            context, anggota, grup.namaGrup),
                                       ),
                                     ],
                                   ],
                                 ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  anggota.noWa.isNotEmpty ? anggota.noWa : 'Tanpa nomor WhatsApp',
-                                  style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                                ),
                               ],
                             ),
                           ),
-                          // Status & Action
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: isLunas
-                                      ? const Color(0xFFDCFCE7)
-                                      : (isMenunggu
-                                          ? const Color(0xFFFEF3C7)
-                                          : (isAdaTagihan
-                                              ? const Color(0xFFFEE2E2)
-                                              : const Color(0xFFF1F5F9))),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  isLunas
-                                      ? 'Lunas'
-                                      : (isMenunggu
-                                          ? 'Menunggu'
-                                          : (isAdaTagihan
-                                              ? formatRupiah(anggota.tagihan)
-                                              : 'Bebas')),
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: isLunas
-                                        ? const Color(0xFF15803D)
-                                        : (isMenunggu
-                                            ? const Color(0xFFB45309)
-                                            : (isAdaTagihan
-                                                ? const Color(0xFFB91C1C)
-                                                : const Color(0xFF475569))),
-                                  ),
-                                ),
-                              ),
-                              if (isAdaTagihan && anggota.noWa.isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                InkWell(
-                                  onTap: () => kasStore.kirimTagihanWhatsApp(anggota),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: const Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(Icons.chat_bubble_outline_rounded, size: 12, color: _primaryGreen),
-                                        SizedBox(width: 3),
-                                        Text(
-                                          'Tagih WA',
-                                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: _primaryGreen),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          if (isBendahara && !isAnggotaBendahara) ...[
-                            const SizedBox(width: 4),
-                            IconButton(
-                              tooltip: 'Serahkan Bendahara',
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.swap_horiz_rounded, size: 20, color: Color(0xFF2563EB)),
-                              onPressed: () => _dialogGantiBendahara(context, anggota, grup),
-                            ),
-                            IconButton(
-                              tooltip: 'Keluarkan Anggota dari Grup',
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.remove_circle_outline_rounded, size: 18, color: Color(0xFF94A3B8)),
-                              onPressed: () => _dialogHapusAnggota(context, anggota, grup.namaGrup),
-                            ),
-                          ],
                         ],
                       ),
                     );
@@ -1193,18 +1421,28 @@ class DetailGrupScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
+                        color: isDark
+                            ? const Color(0xFF334155)
+                            : const Color(0xFFE2E8F0),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.tune_rounded, size: 16, color: Color(0xFF475569)),
+                      child: Icon(
+                        Icons.tune_rounded,
+                        size: 16,
+                        color: isDark
+                            ? const Color(0xFFCBD5E1)
+                            : const Color(0xFF475569),
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
-                      'Pengaturan Grup',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: _darkBg,
+                    Expanded(
+                      child: Text(
+                        'Pengaturan Grup',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -1213,119 +1451,233 @@ class DetailGrupScreen extends StatelessWidget {
 
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardBg,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(color: borderCol),
                   ),
-                  child: Column(
-                    children: [
-                      if (isBendahara) ...[
-                        ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(10),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(18),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        if (isBendahara) ...[
+                          ListTile(
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF1E3A8A)
+                                    : const Color(0xFFEFF6FF),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.swap_horiz_rounded,
+                                size: 18,
+                                color: isDark
+                                    ? const Color(0xFF93C5FD)
+                                    : const Color(0xFF2563EB),
+                              ),
                             ),
-                            child: const Icon(Icons.swap_horiz_rounded, size: 18, color: Color(0xFF2563EB)),
-                          ),
-                          title: const Text(
-                            'Serahkan Peran Bendahara',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _darkBg),
-                          ),
-                          subtitle: const Text(
-                            'Pilih anggota lain untuk menggantikanmu sebagai bendahara',
-                            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                          ),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8)),
-                          onTap: () => _dialogPilihBendaharaBaru(context, grup),
-                        ),
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEF3C7),
-                              borderRadius: BorderRadius.circular(10),
+                            title: Text(
+                              'Serahkan Peran Bendahara',
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: textPrimary),
                             ),
-                            child: const Icon(Icons.edit_note_rounded, size: 18, color: Color(0xFFB45309)),
-                          ),
-                          title: const Text(
-                            'Edit Nama Grup',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _darkBg),
-                          ),
-                          subtitle: const Text(
-                            'Ubah nama grup yang ditampilkan ke anggota',
-                            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                          ),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8)),
-                          onTap: () => _dialogEditNama(context, grup),
-                        ),
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEE2E2),
-                              borderRadius: BorderRadius.circular(10),
+                            subtitle: Text(
+                              'Pilih anggota lain untuk menggantikanmu sebagai bendahara',
+                              style: TextStyle(fontSize: 12, color: textMuted),
                             ),
-                            child: const Icon(Icons.delete_forever_rounded, size: 18, color: Color(0xFFB91C1C)),
+                            trailing: const Icon(Icons.chevron_right_rounded,
+                                color: Color(0xFF94A3B8)),
+                            onTap: () =>
+                                _dialogPilihBendaharaBaru(context, grup),
                           ),
-                          title: const Text(
-                            'Hapus Grup',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFFB91C1C)),
-                          ),
-                          subtitle: const Text(
-                            'Hapus permanen grup ini dan semua catatannya',
-                            style: TextStyle(fontSize: 12, color: Color(0xFFEF4444)),
-                          ),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFEF4444)),
-                          onTap: () => _dialogHapusGrup(context, grup),
-                        ),
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEE2E2),
-                              borderRadius: BorderRadius.circular(10),
+                          Divider(
+                              height: 1,
+                              color: isDark
+                                  ? const Color(0xFF334155)
+                                  : const Color(0xFFF1F5F9)),
+                          ListTile(
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF451A03)
+                                    : const Color(0xFFFEF3C7),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.edit_note_rounded,
+                                size: 18,
+                                color: isDark
+                                    ? const Color(0xFFFCD34D)
+                                    : const Color(0xFFB45309),
+                              ),
                             ),
-                            child: const Icon(Icons.logout_rounded, size: 18, color: Color(0xFFB91C1C)),
-                          ),
-                          title: const Text(
-                            'Keluar dari Grup',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFFB91C1C)),
-                          ),
-                          subtitle: const Text(
-                            'Serahkan peran bendahara dulu jika ada anggota lain',
-                            style: TextStyle(fontSize: 12, color: Color(0xFFEF4444)),
-                          ),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFEF4444)),
-                          onTap: () => _dialogKeluarGrup(context, grup),
-                        ),
-                      ] else ...[
-                        ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEE2E2),
-                              borderRadius: BorderRadius.circular(10),
+                            title: Text(
+                              'Edit Nama Grup',
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: textPrimary),
                             ),
-                            child: const Icon(Icons.logout_rounded, size: 18, color: Color(0xFFB91C1C)),
+                            subtitle: Text(
+                              'Ubah nama grup yang ditampilkan ke anggota',
+                              style: TextStyle(fontSize: 12, color: textMuted),
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded,
+                                color: Color(0xFF94A3B8)),
+                            onTap: () => _dialogEditNama(context, grup),
                           ),
-                          title: const Text(
-                            'Keluar dari Grup',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFFB91C1C)),
+                          Divider(
+                              height: 1,
+                              color: isDark
+                                  ? const Color(0xFF334155)
+                                  : const Color(0xFFF1F5F9)),
+                          ListTile(
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF450A0A)
+                                    : const Color(0xFFFEE2E2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.delete_forever_rounded,
+                                size: 18,
+                                color: isDark
+                                    ? const Color(0xFFFCA5A5)
+                                    : const Color(0xFFB91C1C),
+                              ),
+                            ),
+                            title: Text(
+                              'Hapus Grup',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? const Color(0xFFFCA5A5)
+                                    : const Color(0xFFB91C1C),
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Hapus permanen grup ini dan semua catatannya',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? const Color(0xFFF87171)
+                                    : const Color(0xFFEF4444),
+                              ),
+                            ),
+                            trailing: Icon(
+                              Icons.chevron_right_rounded,
+                              color: isDark
+                                  ? const Color(0xFFF87171)
+                                  : const Color(0xFFEF4444),
+                            ),
+                            onTap: () => _dialogHapusGrup(context, grup),
                           ),
-                          subtitle: const Text(
-                            'Kamu tidak lagi menjadi anggota grup ini',
-                            style: TextStyle(fontSize: 12, color: Color(0xFFEF4444)),
+                          Divider(
+                              height: 1,
+                              color: isDark
+                                  ? const Color(0xFF334155)
+                                  : const Color(0xFFF1F5F9)),
+                          ListTile(
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF450A0A)
+                                    : const Color(0xFFFEE2E2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.logout_rounded,
+                                size: 18,
+                                color: isDark
+                                    ? const Color(0xFFFCA5A5)
+                                    : const Color(0xFFB91C1C),
+                              ),
+                            ),
+                            title: Text(
+                              'Keluar dari Grup',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? const Color(0xFFFCA5A5)
+                                    : const Color(0xFFB91C1C),
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Serahkan peran bendahara dulu jika ada anggota lain',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? const Color(0xFFF87171)
+                                    : const Color(0xFFEF4444),
+                              ),
+                            ),
+                            trailing: Icon(
+                              Icons.chevron_right_rounded,
+                              color: isDark
+                                  ? const Color(0xFFF87171)
+                                  : const Color(0xFFEF4444),
+                            ),
+                            onTap: () => _dialogKeluarGrup(context, grup),
                           ),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFEF4444)),
-                          onTap: () => _dialogKeluarGrup(context, grup),
-                        ),
+                        ] else ...[
+                          ListTile(
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF450A0A)
+                                    : const Color(0xFFFEE2E2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.logout_rounded,
+                                size: 18,
+                                color: isDark
+                                    ? const Color(0xFFFCA5A5)
+                                    : const Color(0xFFB91C1C),
+                              ),
+                            ),
+                            title: Text(
+                              'Keluar dari Grup',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? const Color(0xFFFCA5A5)
+                                    : const Color(0xFFB91C1C),
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Kamu tidak lagi menjadi anggota grup ini',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? const Color(0xFFF87171)
+                                    : const Color(0xFFEF4444),
+                              ),
+                            ),
+                            trailing: Icon(
+                              Icons.chevron_right_rounded,
+                              color: isDark
+                                  ? const Color(0xFFF87171)
+                                  : const Color(0xFFEF4444),
+                            ),
+                            onTap: () => _dialogKeluarGrup(context, grup),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
 
@@ -1343,39 +1695,53 @@ class DetailGrupScreen extends StatelessWidget {
     required String label,
     required VoidCallback onTap,
   }) {
-    return Column(
-      children: [
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(24),
-          child: Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
+    return Builder(
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return Column(
+          children: [
+            InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(24),
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-              ],
+                child: Icon(
+                  icon,
+                  color: isDark ? const Color(0xFF34D399) : _primaryGreen,
+                  size: 22,
+                ),
+              ),
             ),
-            child: Icon(icon, color: _primaryGreen, size: 22),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF475569),
-          ),
-        ),
-      ],
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color:
+                    isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

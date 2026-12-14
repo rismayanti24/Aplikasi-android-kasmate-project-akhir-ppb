@@ -64,8 +64,9 @@ class _KasSuccessDialogState extends State<KasSuccessDialog>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       elevation: 8,
       child: Padding(
@@ -78,14 +79,18 @@ class _KasSuccessDialogState extends State<KasSuccessDialog>
               child: Container(
                 width: 76,
                 height: 76,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFDCFCE7),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF064E3B)
+                      : const Color(0xFFDCFCE7),
                   shape: BoxShape.circle,
                 ),
-                child: const Center(
+                child: Center(
                   child: Icon(
                     Icons.check_circle_rounded,
-                    color: Color(0xFF15803D),
+                    color: isDark
+                        ? const Color(0xFF6EE7B7)
+                        : const Color(0xFF15803D),
                     size: 54,
                   ),
                 ),
@@ -95,19 +100,21 @@ class _KasSuccessDialogState extends State<KasSuccessDialog>
             Text(
               widget.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF111827),
+                color:
+                    isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827),
               ),
             ),
             const SizedBox(height: 8),
             Text(
               widget.message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: Color(0xFF6B7280),
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
                 height: 1.4,
               ),
             ),

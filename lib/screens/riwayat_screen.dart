@@ -14,7 +14,8 @@ class _RiwayatScreenState extends State<RiwayatScreen>
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  String _filterPembayaran = 'Semua'; // 'Semua', 'Lunas', 'Menunggu', 'Dibatalkan'
+  String _filterPembayaran =
+      'Semua'; // 'Semua', 'Lunas', 'Menunggu', 'Dibatalkan'
   String _filterPengeluaran = 'Semua'; // 'Semua', 'Kas grup', 'Talangan'
 
   @override
@@ -42,22 +43,26 @@ class _RiwayatScreenState extends State<RiwayatScreen>
   void _tampilkanDialogBatal(BuildContext context, TagihanKas t) {
     final alasanController = TextEditingController();
     final formKey = GlobalKey<FormState>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF1E293B) : null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                color: Color(0xFFFEE2E2),
+              decoration: BoxDecoration(
+                color:
+                    isDark ? const Color(0xFF450A0A) : const Color(0xFFFEE2E2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.warning_amber_rounded,
-                color: Color(0xFFDC2626),
+                color:
+                    isDark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626),
                 size: 22,
               ),
             ),
@@ -78,12 +83,22 @@ class _RiwayatScreenState extends State<RiwayatScreen>
             children: [
               Text(
                 'Apakah Anda yakin ingin membatalkan pengeluaran "${t.judul}" (${formatRupiah(t.total)})?',
-                style: const TextStyle(fontSize: 13, color: Color(0xFF374151)),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: isDark
+                      ? const Color(0xFFE2E8F0)
+                      : const Color(0xFF374151),
+                ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Tindakan ini akan mengembalikan saldo, mengoreksi tanggungan anggota, dan dicatat pada audit trail riwayat.',
-                style: TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: isDark
+                      ? const Color(0xFF94A3B8)
+                      : const Color(0xFF6B7280),
+                ),
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -92,10 +107,15 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                 decoration: InputDecoration(
                   labelText: 'Alasan pembatalan (wajib)',
                   hintText: 'Contoh: Salah input nominal / nota batal',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF074E3B)),
+                    borderSide: BorderSide(
+                      color: isDark
+                          ? const Color(0xFF34D399)
+                          : const Color(0xFF074E3B),
+                    ),
                   ),
                 ),
                 validator: (val) {
@@ -114,13 +134,15 @@ class _RiwayatScreenState extends State<RiwayatScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF6B7280))),
+            child:
+                const Text('Batal', style: TextStyle(color: Color(0xFF6B7280))),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFDC2626),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () {
               if (formKey.currentState?.validate() ?? false) {
@@ -130,7 +152,8 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                 if (sukses) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Pengeluaran "${t.judul}" berhasil dibatalkan'),
+                      content:
+                          Text('Pengeluaran "${t.judul}" berhasil dibatalkan'),
                       backgroundColor: const Color(0xFF074E3B),
                     ),
                   );
@@ -146,6 +169,19 @@ class _RiwayatScreenState extends State<RiwayatScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final borderCol =
+        isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB);
+    final textPrimary =
+        isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final textMuted =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+    final accentGreen =
+        isDark ? const Color(0xFF34D399) : const Color(0xFF074E3B);
+
     return ValueListenableBuilder<KasRootState>(
       valueListenable: kasStore,
       builder: (context, rootState, _) {
@@ -166,7 +202,8 @@ class _RiwayatScreenState extends State<RiwayatScreen>
             if (_filterPembayaran == 'Lunas' && item.status != 'Lunas') {
               return false;
             }
-            if (_filterPembayaran == 'Dibatalkan' && item.status != 'Dibatalkan') {
+            if (_filterPembayaran == 'Dibatalkan' &&
+                item.status != 'Dibatalkan') {
               return false;
             }
             if (_searchQuery.isEmpty) return true;
@@ -199,24 +236,24 @@ class _RiwayatScreenState extends State<RiwayatScreen>
             _tabController.index == 0 ? _filterPembayaran : _filterPengeluaran;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFFAFAFA),
+          backgroundColor: scaffoldBg,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFFAFAFA),
+            backgroundColor: scaffoldBg,
             elevation: 0,
-            iconTheme: const IconThemeData(color: Color(0xFF111827)),
-            title: const Text(
+            iconTheme: IconThemeData(color: textPrimary),
+            title: Text(
               'Riwayat transaksi',
               style: TextStyle(
-                color: Color(0xFF111827),
+                color: textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
             bottom: TabBar(
               controller: _tabController,
-              labelColor: const Color(0xFF074E3B),
-              unselectedLabelColor: const Color(0xFF6B7280),
-              indicatorColor: const Color(0xFF074E3B),
+              labelColor: accentGreen,
+              unselectedLabelColor: textMuted,
+              indicatorColor: accentGreen,
               tabs: const [
                 Tab(text: 'Pembayaran'),
                 Tab(text: 'Pengeluaran'),
@@ -227,26 +264,28 @@ class _RiwayatScreenState extends State<RiwayatScreen>
             children: [
               // Search field & filter chips (Poin 22)
               Container(
-                color: Colors.white,
+                color: cardBg,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                 child: Column(
                   children: [
                     TextField(
                       controller: _searchController,
-                      onChanged: (val) =>
-                          setState(() => _searchQuery = val.trim().toLowerCase()),
+                      onChanged: (val) => setState(
+                          () => _searchQuery = val.trim().toLowerCase()),
                       decoration: InputDecoration(
                         hintText: _tabController.index == 0
                             ? 'Cari nama anggota, tagihan, nominal...'
                             : 'Cari pengeluaran, barang, nominal...',
                         hintStyle: const TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF9CA3AF),
+                          color: Color(0xFF6B7280),
                         ),
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.search_rounded,
                           size: 20,
-                          color: Color(0xFF64748B),
+                          color: isDark
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF64748B),
                         ),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
@@ -258,23 +297,33 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                               )
                             : null,
                         filled: true,
-                        fillColor: const Color(0xFFF8FAFC),
+                        fillColor: isDark
+                            ? const Color(0xFF0F172A)
+                            : const Color(0xFFF8FAFC),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 10,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                          borderSide: BorderSide(
+                            color: isDark
+                                ? const Color(0xFF334155)
+                                : const Color(0xFFE2E8F0),
+                          ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                          borderSide: BorderSide(
+                            color: isDark
+                                ? const Color(0xFF334155)
+                                : const Color(0xFFE2E8F0),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF074E3B),
+                          borderSide: BorderSide(
+                            color: accentGreen,
                             width: 1.5,
                           ),
                         ),
@@ -298,17 +347,27 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                   color: selected
-                                      ? const Color(0xFF074E3B)
-                                      : const Color(0xFF475569),
+                                      ? (isDark
+                                          ? const Color(0xFF6EE7B7)
+                                          : const Color(0xFF074E3B))
+                                      : (isDark
+                                          ? const Color(0xFFCBD5E1)
+                                          : const Color(0xFF475569)),
                                 ),
                               ),
                               selected: selected,
-                              selectedColor: const Color(0xFFDCFCE7),
-                              backgroundColor: const Color(0xFFF1F5F9),
+                              selectedColor: isDark
+                                  ? const Color(0xFF064E3B)
+                                  : const Color(0xFFDCFCE7),
+                              backgroundColor: isDark
+                                  ? const Color(0xFF0F172A)
+                                  : const Color(0xFFF1F5F9),
                               side: BorderSide(
                                 color: selected
-                                    ? const Color(0xFF074E3B)
-                                    : const Color(0xFFE2E8F0),
+                                    ? accentGreen
+                                    : (isDark
+                                        ? const Color(0xFF334155)
+                                        : const Color(0xFFE2E8F0)),
                                 width: selected ? 1.2 : 1,
                               ),
                               onSelected: (_) {
@@ -329,7 +388,7 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                 ),
               ),
 
-              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              Divider(height: 1, color: borderCol),
 
               // Content TabBarView
               Expanded(
@@ -359,9 +418,11 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                         ? 'Tidak ada riwayat pembayaran yang cocok'
                                         : 'Belum ada riwayat pembayaran terverifikasi.',
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF475569),
+                                      color: isDark
+                                          ? const Color(0xFFCBD5E1)
+                                          : const Color(0xFF475569),
                                       fontSize: 14,
                                     ),
                                   ),
@@ -394,19 +455,25 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                 return Container(
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    color: cardBg,
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
-                                      color: const Color(0xFFFED7AA),
+                                      color: isDark
+                                          ? const Color(0xFF92400E)
+                                          : const Color(0xFFFED7AA),
                                     ),
                                   ),
                                   child: Row(
                                     children: [
-                                      const CircleAvatar(
-                                        backgroundColor: Color(0xFFFEF3C7),
+                                      CircleAvatar(
+                                        backgroundColor: isDark
+                                            ? const Color(0xFF451A03)
+                                            : const Color(0xFFFEF3C7),
                                         child: Icon(
                                           Icons.hourglass_top_rounded,
-                                          color: Color(0xFFD97706),
+                                          color: isDark
+                                              ? const Color(0xFFFCD34D)
+                                              : const Color(0xFFD97706),
                                         ),
                                       ),
                                       const SizedBox(width: 12),
@@ -417,9 +484,10 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                           children: [
                                             Text(
                                               raw.namaAnggota,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 14,
+                                                color: textPrimary,
                                               ),
                                               overflow: TextOverflow.ellipsis,
                                             ),
@@ -427,9 +495,9 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                               '${raw.judulTagihan} • ${raw.waktuUnggah}',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
-                                                color: Color(0xFF6B7280),
+                                                color: textMuted,
                                               ),
                                             ),
                                           ],
@@ -442,18 +510,20 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                         children: [
                                           Text(
                                             formatRupiah(raw.nominal),
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontWeight: FontWeight.w700,
                                               fontSize: 14,
-                                              color: Color(0xFF111827),
+                                              color: textPrimary,
                                             ),
                                           ),
-                                          const Text(
+                                          Text(
                                             'Menunggu',
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
-                                              color: Color(0xFFD97706),
+                                              color: isDark
+                                                  ? const Color(0xFFFCD34D)
+                                                  : const Color(0xFFD97706),
                                             ),
                                           ),
                                         ],
@@ -476,22 +546,30 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                               return Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: cardBg,
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
                                     color: isBatal
-                                        ? const Color(0xFFFECACA)
-                                        : const Color(0xFFE5E7EB),
+                                        ? (isDark
+                                            ? const Color(0xFF991B1B)
+                                            : const Color(0xFFFECACA))
+                                        : borderCol,
                                   ),
                                 ),
                                 child: Row(
                                   children: [
                                     CircleAvatar(
                                       backgroundColor: isLunas
-                                          ? const Color(0xFFDCFCE7)
+                                          ? (isDark
+                                              ? const Color(0xFF064E3B)
+                                              : const Color(0xFFDCFCE7))
                                           : (isBatal
-                                              ? const Color(0xFFFEF2F2)
-                                              : const Color(0xFFFEE2E2)),
+                                              ? (isDark
+                                                  ? const Color(0xFF450A0A)
+                                                  : const Color(0xFFFEF2F2))
+                                              : (isDark
+                                                  ? const Color(0xFF450A0A)
+                                                  : const Color(0xFFFEE2E2))),
                                       child: Icon(
                                         isLunas
                                             ? Icons.check_rounded
@@ -499,8 +577,12 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                                 ? Icons.block_rounded
                                                 : Icons.close_rounded),
                                         color: isLunas
-                                            ? const Color(0xFF15803D)
-                                            : const Color(0xFFDC2626),
+                                            ? (isDark
+                                                ? const Color(0xFF6EE7B7)
+                                                : const Color(0xFF15803D))
+                                            : (isDark
+                                                ? const Color(0xFFFCA5A5)
+                                                : const Color(0xFFDC2626)),
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -514,36 +596,51 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                               Flexible(
                                                 child: Text(
                                                   item.namaAnggota,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontWeight: FontWeight.w700,
                                                     fontSize: 14,
+                                                    color: textPrimary,
                                                   ),
-                                                  overflow: TextOverflow.ellipsis,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ),
                                               if (!isAnggotaAktif) ...[
                                                 const SizedBox(width: 6),
                                                 Container(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
                                                     horizontal: 6,
                                                     vertical: 2,
                                                   ),
                                                   decoration: BoxDecoration(
-                                                    color: const Color(0xFFF1F5F9),
+                                                    color: isDark
+                                                        ? const Color(
+                                                            0xFF334155)
+                                                        : const Color(
+                                                            0xFFF1F5F9),
                                                     borderRadius:
-                                                        BorderRadius.circular(4),
+                                                        BorderRadius.circular(
+                                                            4),
                                                     border: Border.all(
-                                                      color:
-                                                          const Color(0xFFCBD5E1),
+                                                      color: isDark
+                                                          ? const Color(
+                                                              0xFF475569)
+                                                          : const Color(
+                                                              0xFFCBD5E1),
                                                     ),
                                                   ),
-                                                  child: const Text(
+                                                  child: Text(
                                                     'Keluar',
                                                     style: TextStyle(
                                                       fontSize: 10,
-                                                      fontWeight: FontWeight.w600,
-                                                      color: Color(0xFF64748B),
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: isDark
+                                                          ? const Color(
+                                                              0xFFCBD5E1)
+                                                          : const Color(
+                                                              0xFF64748B),
                                                     ),
                                                   ),
                                                 ),
@@ -554,9 +651,9 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                             '${item.judulTagihan} • ${item.waktu}',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
-                                              color: Color(0xFF6B7280),
+                                              color: textMuted,
                                             ),
                                           ),
                                           if (item.catatan != null &&
@@ -564,10 +661,12 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                             const SizedBox(height: 2),
                                             Text(
                                               'Alasan: ${item.catatan}',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 11,
                                                 fontStyle: FontStyle.italic,
-                                                color: Color(0xFFDC2626),
+                                                color: isDark
+                                                    ? const Color(0xFFFCA5A5)
+                                                    : const Color(0xFFDC2626),
                                               ),
                                             ),
                                           ],
@@ -576,7 +675,8 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                     ),
                                     const SizedBox(width: 8),
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
                                       children: [
                                         Text(
                                           formatRupiah(item.nominal),
@@ -587,8 +687,8 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                                 ? TextDecoration.lineThrough
                                                 : null,
                                             color: isBatal
-                                                ? const Color(0xFF9CA3AF)
-                                                : const Color(0xFF111827),
+                                                ? const Color(0xFF6B7280)
+                                                : textPrimary,
                                           ),
                                         ),
                                         Text(
@@ -597,8 +697,12 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
                                             color: isLunas
-                                                ? const Color(0xFF15803D)
-                                                : const Color(0xFFDC2626),
+                                                ? (isDark
+                                                    ? const Color(0xFF6EE7B7)
+                                                    : const Color(0xFF15803D))
+                                                : (isDark
+                                                    ? const Color(0xFFFCA5A5)
+                                                    : const Color(0xFFDC2626)),
                                           ),
                                         ),
                                       ],
@@ -632,9 +736,11 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                         ? 'Tidak ada catatan pengeluaran yang cocok'
                                         : 'Belum ada catatan pengeluaran.',
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF475569),
+                                      color: isDark
+                                          ? const Color(0xFFCBD5E1)
+                                          : const Color(0xFF475569),
                                       fontSize: 14,
                                     ),
                                   ),
@@ -676,10 +782,10 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                               return Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: cardBg,
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
-                                    color: const Color(0xFFE5E7EB),
+                                    color: borderCol,
                                   ),
                                 ),
                                 child: Row(
@@ -693,9 +799,10 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                             t.judul,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontWeight: FontWeight.w700,
                                               fontSize: 14,
+                                              color: textPrimary,
                                             ),
                                           ),
                                           const SizedBox(height: 2),
@@ -703,9 +810,9 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                             '${t.tanggal} • ${t.sumberDana}${isTalangan ? " (${t.namaPenerima}${isPenerimaAktif ? "" : " - Keluar"})" : ""} • ${t.items.length} item',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
-                                              color: Color(0xFF6B7280),
+                                              color: textMuted,
                                             ),
                                           ),
                                         ],
@@ -714,9 +821,10 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                     const SizedBox(width: 8),
                                     Text(
                                       formatRupiah(t.total),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.w700,
                                         fontSize: 14,
+                                        color: textPrimary,
                                       ),
                                     ),
                                     // Tombol Batalkan Transaksi khusus Bendahara (Poin 3)
@@ -732,28 +840,36 @@ class _RiwayatScreenState extends State<RiwayatScreen>
                                             vertical: 5,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFFEF2F2),
+                                            color: isDark
+                                                ? const Color(0xFF450A0A)
+                                                : const Color(0xFFFEF2F2),
                                             borderRadius:
                                                 BorderRadius.circular(8),
                                             border: Border.all(
-                                              color: const Color(0xFFFECACA),
+                                              color: isDark
+                                                  ? const Color(0xFF991B1B)
+                                                  : const Color(0xFFFECACA),
                                             ),
                                           ),
-                                          child: const Row(
+                                          child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Icon(
                                                 Icons.cancel_outlined,
                                                 size: 13,
-                                                color: Color(0xFFDC2626),
+                                                color: isDark
+                                                    ? const Color(0xFFFCA5A5)
+                                                    : const Color(0xFFDC2626),
                                               ),
-                                              SizedBox(width: 3),
+                                              const SizedBox(width: 3),
                                               Text(
                                                 'Batalkan',
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w700,
-                                                  color: Color(0xFFDC2626),
+                                                  color: isDark
+                                                      ? const Color(0xFFFCA5A5)
+                                                      : const Color(0xFFDC2626),
                                                 ),
                                               ),
                                             ],

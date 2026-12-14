@@ -31,20 +31,29 @@ void tampilkanDialogSetoran(BuildContext context, GrupKas grup) {
   }
 
   const primaryGreen = Color(0xFF074E3B);
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final dialogBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+  final fieldBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF9FAFB);
+  final borderCol = isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB);
+  final labelCol = isDark ? const Color(0xFFCBD5E1) : const Color(0xFF374151);
+  final mutedCol = isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+  final accentGreen = isDark ? const Color(0xFF34D399) : primaryGreen;
 
   showDialog(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: dialogBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.add_card_rounded, color: primaryGreen),
-            SizedBox(width: 8),
-            Text(
-              'Catat Setoran Kas',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            Icon(Icons.add_card_rounded, color: accentGreen),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'Catat Setoran Kas',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
             ),
           ],
         ),
@@ -53,33 +62,34 @@ void tampilkanDialogSetoran(BuildContext context, GrupKas grup) {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Uang masuk yang langsung menambah saldo kas bersama',
-                style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                style: TextStyle(fontSize: 12, color: mutedCol),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Penyetor / Sumber',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
+                  color: labelCol,
                 ),
               ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
                 initialValue: namaPenyetor,
+                dropdownColor: dialogBg,
                 isExpanded: true,
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
+                  fillColor: fieldBg,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 10,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderSide: BorderSide(color: borderCol),
                   ),
                 ),
                 items: anggotaList.map((nama) {
@@ -93,12 +103,12 @@ void tampilkanDialogSetoran(BuildContext context, GrupKas grup) {
                 },
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'Nominal Setoran (Rp)',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
+                  color: labelCol,
                 ),
               ),
               const SizedBox(height: 6),
@@ -111,20 +121,20 @@ void tampilkanDialogSetoran(BuildContext context, GrupKas grup) {
                   prefixText: 'Rp ',
                   hintText: '50.000',
                   filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
+                  fillColor: fieldBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderSide: BorderSide(color: borderCol),
                   ),
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'Keterangan (Opsional)',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
+                  color: labelCol,
                 ),
               ),
               const SizedBox(height: 6),
@@ -133,10 +143,10 @@ void tampilkanDialogSetoran(BuildContext context, GrupKas grup) {
                 decoration: InputDecoration(
                   hintText: 'Contoh: Iuran kas bulan ini / Saldo awal',
                   filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
+                  fillColor: fieldBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderSide: BorderSide(color: borderCol),
                   ),
                 ),
               ),
@@ -153,14 +163,16 @@ void tampilkanDialogSetoran(BuildContext context, GrupKas grup) {
               final nominal = parseNominal(nominalCtrl.text);
               if (nominal <= 0) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Masukkan nominal setoran valid')),
+                  const SnackBar(
+                      content: Text('Masukkan nominal setoran valid')),
                 );
                 return;
               }
               kasStore.catatSetoranKas(
                 nominal: nominal,
                 penyetorNama: namaPenyetor,
-                keterangan: ketCtrl.text.trim().isEmpty ? null : ketCtrl.text.trim(),
+                keterangan:
+                    ketCtrl.text.trim().isEmpty ? null : ketCtrl.text.trim(),
               );
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(

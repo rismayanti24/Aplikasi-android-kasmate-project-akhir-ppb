@@ -134,6 +134,18 @@ class _GabungGrupScreenState extends State<GabungGrupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg =
+        isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final borderCol =
+        isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB);
+    final textPrimary =
+        isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final textMuted =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
+    final accentGreen = isDark ? const Color(0xFF34D399) : _primaryGreen;
+
     final kodeInput = _kodeController.text.trim();
     final myUid = kasStore.currentUserUid;
     final isBlacklisted = _grupDitemukan != null &&
@@ -141,158 +153,181 @@ class _GabungGrupScreenState extends State<GabungGrupScreen> {
         _grupDitemukan!.blacklistUids.contains(myUid);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: scaffoldBg,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF111827)),
+        iconTheme: IconThemeData(color: textPrimary),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 8),
-              const Text(
-                'Gabung ke grup',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF111827),
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Masukkan kode undangan valid dari bendahara untuk sinkronisasi',
-                style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Kode undangan',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF111827),
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _kodeController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  hintText: 'Contoh: KM26-ABCD atau KS2B-7X4Q',
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  suffixIcon: IconButton(
-                    tooltip: 'Pindai QR Code',
-                    icon: const Icon(
-                      Icons.qr_code_scanner_rounded,
-                      color: _primaryGreen,
-                    ),
-                    onPressed: _bukaScanner,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: _primaryGreen,
-                      width: 1.5,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: _bukaScanner,
-                icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-                label: const Text(
-                  'Pindai QR Code Undangan',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: _primaryGreen,
-                  side: const BorderSide(color: _primaryGreen),
-                  minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Kartu Status Validasi Real-time Cloud
-              _buildStatusCard(kodeInput, isBlacklisted: isBlacklisted),
-
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 24),
-                child: ElevatedButton(
-                  onPressed: (_grupDitemukan == null || _sedangGabung || _sedangMencari || isBlacklisted)
-                      ? null
-                      : _prosesGabung,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryGreen,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 50),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: _sedangGabung
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text(
-                          'Gabung grup',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 8),
+                      Text(
+                        'Gabung ke grup',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                          color: textPrimary,
                         ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Masukkan kode undangan valid dari bendahara untuk sinkronisasi',
+                        style: TextStyle(fontSize: 14, color: textMuted),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Kode undangan',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _kodeController,
+                        textCapitalization: TextCapitalization.characters,
+                        decoration: InputDecoration(
+                          hintText: 'Contoh: KM26-ABCD atau KS2B-7X4Q',
+                          filled: true,
+                          fillColor: cardBg,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          suffixIcon: IconButton(
+                            tooltip: 'Pindai QR Code',
+                            icon: Icon(
+                              Icons.qr_code_scanner_rounded,
+                              color: accentGreen,
+                            ),
+                            onPressed: _bukaScanner,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: borderCol),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: accentGreen,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: _bukaScanner,
+                        icon:
+                            const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                        label: const Text(
+                          'Pindai QR Code Undangan',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600, fontSize: 13),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: accentGreen,
+                          side: BorderSide(color: accentGreen),
+                          minimumSize: const Size(double.infinity, 44),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Kartu Status Validasi Real-time Cloud
+                      _buildStatusCard(kodeInput, isBlacklisted: isBlacklisted),
+
+                      const Spacer(),
+                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        child: ElevatedButton(
+                          onPressed: (_grupDitemukan == null ||
+                                  _sedangGabung ||
+                                  _sedangMencari ||
+                                  isBlacklisted)
+                              ? null
+                              : _prosesGabung,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _primaryGreen,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(double.infinity, 50),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: _sedangGabung
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text(
+                                  'Gabung grup',
+                                  style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600),
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
   Widget _buildStatusCard(String kodeInput, {bool isBlacklisted = false}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedCol = isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280);
     if (_sedangMencari) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFFF3F4F6),
+          color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF3F4F6),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB),
+          ),
         ),
-        child: const Row(
+        child: Row(
           children: [
             SizedBox(
               width: 16,
               height: 16,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Color(0xFF6B7280),
+                color: mutedCol,
               ),
             ),
-            SizedBox(width: 10),
-            Text(
-              'Mencari grup di Cloud Firestore...',
-              style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Mencari grup di Cloud Firestore...',
+                style: TextStyle(fontSize: 13, color: mutedCol),
+              ),
             ),
           ],
         ),
@@ -304,18 +339,20 @@ class _GabungGrupScreenState extends State<GabungGrupScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
+          color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF9FAFB),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB),
+          ),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF6B7280)),
-            SizedBox(width: 8),
+            Icon(Icons.info_outline_rounded, size: 18, color: mutedCol),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'Ketik kode grup atau pindai QR Code di atas',
-                style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                style: TextStyle(fontSize: 12, color: mutedCol),
               ),
             ),
           ],
@@ -328,21 +365,29 @@ class _GabungGrupScreenState extends State<GabungGrupScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFFFEF2F2),
+          color: isDark ? const Color(0xFF450A0A) : const Color(0xFFFEF2F2),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFFECACA)),
+          border: Border.all(
+            color: isDark ? const Color(0xFF991B1B) : const Color(0xFFFECACA),
+          ),
         ),
-        child: const Row(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.block_rounded, size: 18, color: Color(0xFFB91C1C)),
-            SizedBox(width: 8),
+            Icon(
+              Icons.block_rounded,
+              size: 18,
+              color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C),
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'Akses ditolak: Kamu telah dikeluarkan dari grup ini dan tidak dapat bergabung kembali tanpa izin bendahara.',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFFB91C1C),
+                  color: isDark
+                      ? const Color(0xFFFCA5A5)
+                      : const Color(0xFFB91C1C),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -358,10 +403,14 @@ class _GabungGrupScreenState extends State<GabungGrupScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: cocok ? const Color(0xFFECFDF5) : const Color(0xFFFEF2F2),
+        color: cocok
+            ? (isDark ? const Color(0xFF064E3B) : const Color(0xFFECFDF5))
+            : (isDark ? const Color(0xFF450A0A) : const Color(0xFFFEF2F2)),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: cocok ? const Color(0xFFA7F3D0) : const Color(0xFFFECACA),
+          color: cocok
+              ? (isDark ? const Color(0xFF047857) : const Color(0xFFA7F3D0))
+              : (isDark ? const Color(0xFF991B1B) : const Color(0xFFFECACA)),
         ),
       ),
       child: Column(
@@ -370,9 +419,17 @@ class _GabungGrupScreenState extends State<GabungGrupScreen> {
           Row(
             children: [
               Icon(
-                cocok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+                cocok
+                    ? Icons.check_circle_rounded
+                    : Icons.error_outline_rounded,
                 size: 18,
-                color: cocok ? const Color(0xFF15803D) : const Color(0xFFB91C1C),
+                color: cocok
+                    ? (isDark
+                        ? const Color(0xFF6EE7B7)
+                        : const Color(0xFF15803D))
+                    : (isDark
+                        ? const Color(0xFFFCA5A5)
+                        : const Color(0xFFB91C1C)),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -383,7 +440,11 @@ class _GabungGrupScreenState extends State<GabungGrupScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: cocok ? _primaryGreen : const Color(0xFFB91C1C),
+                    color: cocok
+                        ? (isDark ? const Color(0xFF6EE7B7) : _primaryGreen)
+                        : (isDark
+                            ? const Color(0xFFFCA5A5)
+                            : const Color(0xFFB91C1C)),
                   ),
                 ),
               ),
@@ -393,9 +454,10 @@ class _GabungGrupScreenState extends State<GabungGrupScreen> {
             const SizedBox(height: 4),
             Text(
               'Bendahara: ${_grupDitemukan!.bendahara}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: Color(0xFF065F46),
+                color:
+                    isDark ? const Color(0xFFA7F3D0) : const Color(0xFF065F46),
               ),
             ),
           ],

@@ -15,6 +15,7 @@ import 'data/profil_store.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadThemeMode();
   try {
     await Firebase.initializeApp();
     kasStore.inisialisasiFirestoreSync();

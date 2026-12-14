@@ -54,10 +54,13 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
     final rekCtrl = TextEditingController(text: profil.noRekening);
     final formKey = GlobalKey<FormState>();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -157,16 +160,20 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
   }
 
   void _dialogKeluarAkun(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.logout_rounded, color: Color(0xFF074E3B)),
-            SizedBox(width: 8),
-            Text('Keluar Akun?'),
+            Icon(
+              Icons.logout_rounded,
+              color: isDark ? const Color(0xFF34D399) : const Color(0xFF074E3B),
+            ),
+            const SizedBox(width: 8),
+            const Text('Keluar Akun?'),
           ],
         ),
         content: const Text(
@@ -203,10 +210,11 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
   }
 
   void _dialogHapusAkun(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(
           children: [
@@ -271,10 +279,11 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
   }
 
   void _dialogTentangAplikasi(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -283,51 +292,65 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: const Color(0xFFDCFCE7),
+                color:
+                    isDark ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.account_balance_wallet_rounded,
-                color: _primaryGreen,
+                color: isDark ? const Color(0xFF6EE7B7) : _primaryGreen,
                 size: 36,
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'KasMate',
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF111827),
+                color:
+                    isDark ? const Color(0xFFF8FAFC) : const Color(0xFF111827),
               ),
             ),
             const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color:
+                    isDark ? const Color(0xFF334155) : const Color(0xFFF3F4F6),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
+              child: Text(
                 'Versi 1.0.0',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF6B7280),
+                  color: isDark
+                      ? const Color(0xFFCBD5E1)
+                      : const Color(0xFF6B7280),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Aplikasi Manajemen Kas & Split Bill Kelompok.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: Color(0xFF374151)),
+              style: TextStyle(
+                fontSize: 13,
+                color:
+                    isDark ? const Color(0xFFCBD5E1) : const Color(0xFF374151),
+              ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Project Akhir Praktikum Pemrograman Bergerak (PPB)\nSemester 5 — Teknik Informatika\n© 2026 KasMate Team',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Color(0xFF9CA3AF), height: 1.4),
+              style: TextStyle(
+                fontSize: 12,
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
@@ -348,16 +371,17 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
   }
 
   void _dialogLisensi(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Lisensi Open Source',
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
-        content: const SingleChildScrollView(
+        content: SingleChildScrollView(
           child: Text(
             'MIT License\n\n'
             'Copyright (c) 2026 KasMate Team\n\n'
@@ -382,7 +406,11 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
             '• shimmer\n'
             '• animations\n'
             '• lottie',
-            style: TextStyle(fontSize: 12, color: Color(0xFF4B5563), height: 1.4),
+            style: TextStyle(
+              fontSize: 12,
+              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF4B5563),
+              height: 1.4,
+            ),
           ),
         ),
         actions: [
@@ -401,17 +429,41 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final bgColor =
+        isDarkMode ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA);
+    final cardColor = isDarkMode ? const Color(0xFF1E293B) : Colors.white;
+    final borderColor =
+        isDarkMode ? const Color(0xFF334155) : const Color(0xFFE5E7EB);
+    final dividerColor =
+        isDarkMode ? const Color(0xFF334155) : const Color(0xFFF3F4F6);
+    final titleColor =
+        isDarkMode ? const Color(0xFFF8FAFC) : const Color(0xFF111827);
+    final accentGreen = isDarkMode ? const Color(0xFF34D399) : _primaryGreen;
+    final neutralIconBg =
+        isDarkMode ? const Color(0xFF334155) : const Color(0xFFF3F4F6);
+    final neutralIconColor =
+        isDarkMode ? const Color(0xFFCBD5E1) : const Color(0xFF4B5563);
+    final greenIconBg =
+        isDarkMode ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7);
+    final amberIconBg =
+        isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7);
+    final indigoIconBg =
+        isDarkMode ? const Color(0xFF1E1B4B) : const Color(0xFFE0E7FF);
+    final redIconBg =
+        isDarkMode ? const Color(0xFF450A0A) : const Color(0xFFFEE2E2);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: bgColor,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF111827)),
-        title: const Text(
+        iconTheme: IconThemeData(color: titleColor),
+        title: Text(
           'Pengaturan',
           style: TextStyle(
-            color: Color(0xFF111827),
+            color: titleColor,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -424,23 +476,23 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // ==================== TAMPILAN ====================
-              _buildSectionTitle('Tampilan'),
+              _buildSectionTitle('Tampilan', context),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: borderColor),
                 ),
                 child: ValueListenableBuilder<ThemeMode>(
                   valueListenable: themeModeNotifier,
                   builder: (context, themeMode, _) {
                     final isDark = themeMode == ThemeMode.dark;
                     return SwitchListTile(
-                      activeThumbColor: _primaryGreen,
+                      activeThumbColor: accentGreen,
                       secondary: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3F4F6),
+                          color: neutralIconBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
@@ -448,7 +500,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                               ? Icons.dark_mode_rounded
                               : Icons.light_mode_rounded,
                           size: 20,
-                          color: isDark ? Colors.amber : const Color(0xFF4B5563),
+                          color: isDark ? Colors.amber : neutralIconColor,
                         ),
                       ),
                       title: const Text(
@@ -472,27 +524,27 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
               const SizedBox(height: 20),
 
               // ==================== NOTIFIKASI ====================
-              _buildSectionTitle('Notifikasi'),
+              _buildSectionTitle('Notifikasi', context),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Column(
                   children: [
                     SwitchListTile(
-                      activeThumbColor: _primaryGreen,
+                      activeThumbColor: accentGreen,
                       secondary: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
+                          color: greenIconBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.notifications_active_outlined,
                           size: 20,
-                          color: _primaryGreen,
+                          color: accentGreen,
                         ),
                       ),
                       title: const Text(
@@ -509,25 +561,27 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                       value: _pengingatTagihan,
                       onChanged: (val) {
                         setState(() => _pengingatTagihan = val);
-                        notificationService.aktifNotifier.value = val;
+                        notificationService.setAktif(val);
                         if (!val) {
                           notificationService.batalkanSemua();
                         }
                       },
                     ),
                     if (_pengingatTagihan) ...[
-                      const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                      Divider(height: 1, color: dividerColor),
                       ListTile(
                         leading: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
+                            color: amberIconBg,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.alarm_rounded,
                             size: 20,
-                            color: Color(0xFFB45309),
+                            color: isDarkMode
+                                ? const Color(0xFFFCD34D)
+                                : const Color(0xFFB45309),
                           ),
                         ),
                         title: const Text(
@@ -544,14 +598,15 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                         trailing: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
                             value: _ingatkanSebelum,
-                            style: const TextStyle(
+                            dropdownColor: cardColor,
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: _primaryGreen,
+                              color: accentGreen,
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.arrow_drop_down_rounded,
-                              color: _primaryGreen,
+                              color: accentGreen,
                             ),
                             items: _opsiIngatkan.map((String opt) {
                               return DropdownMenuItem<String>(
@@ -566,7 +621,8 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                                 if (val == '2 hari') hari = 2;
                                 if (val == '3 hari') hari = 3;
                                 if (val == '1 minggu') hari = 7;
-                                notificationService.ingatkanHariSebelumNotifier.value = hari;
+                                notificationService
+                                    .setIngatkanHariSebelum(hari);
                               }
                             },
                           ),
@@ -580,12 +636,12 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
               const SizedBox(height: 20),
 
               // ==================== AKUN ====================
-              _buildSectionTitle('Akun'),
+              _buildSectionTitle('Akun', context),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Column(
                   children: [
@@ -593,13 +649,15 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE0E7FF),
+                          color: indigoIconBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.edit_note_rounded,
                           size: 20,
-                          color: Color(0xFF4338CA),
+                          color: isDarkMode
+                              ? const Color(0xFFA5B4FC)
+                              : const Color(0xFF4338CA),
                         ),
                       ),
                       title: const Text(
@@ -619,26 +677,26 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                       ),
                       onTap: () => _bukaFormEditProfil(context),
                     ),
-                    const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                    Divider(height: 1, color: dividerColor),
                     ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
+                          color: greenIconBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.logout_rounded,
                           size: 20,
-                          color: _primaryGreen,
+                          color: accentGreen,
                         ),
                       ),
-                      title: const Text(
+                      title: Text(
                         'Keluar akun (Logout)',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF111827),
+                          color: titleColor,
                         ),
                       ),
                       subtitle: const Text(
@@ -651,38 +709,46 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                       ),
                       onTap: () => _dialogKeluarAkun(context),
                     ),
-                    const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                    Divider(height: 1, color: dividerColor),
                     ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEE2E2),
+                          color: redIconBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.delete_forever_rounded,
                           size: 20,
-                          color: Color(0xFFB91C1C),
+                          color: isDarkMode
+                              ? const Color(0xFFFCA5A5)
+                              : const Color(0xFFB91C1C),
                         ),
                       ),
-                      title: const Text(
+                      title: Text(
                         'Hapus akun',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFB91C1C),
+                          color: isDarkMode
+                              ? const Color(0xFFFCA5A5)
+                              : const Color(0xFFB91C1C),
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Hapus seluruh data akun secara permanen',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFFEF4444),
+                          color: isDarkMode
+                              ? const Color(0xFFF87171)
+                              : const Color(0xFFEF4444),
                         ),
                       ),
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.chevron_right_rounded,
-                        color: Color(0xFFEF4444),
+                        color: isDarkMode
+                            ? const Color(0xFFF87171)
+                            : const Color(0xFFEF4444),
                       ),
                       onTap: () => _dialogHapusAkun(context),
                     ),
@@ -693,12 +759,12 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
               const SizedBox(height: 20),
 
               // ==================== TENTANG ====================
-              _buildSectionTitle('Tentang'),
+              _buildSectionTitle('Tentang', context),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Column(
                   children: [
@@ -706,13 +772,13 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3F4F6),
+                          color: neutralIconBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.info_outline_rounded,
                           size: 20,
-                          color: Color(0xFF4B5563),
+                          color: neutralIconColor,
                         ),
                       ),
                       title: const Text(
@@ -732,18 +798,18 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                       ),
                       onTap: () => _dialogTentangAplikasi(context),
                     ),
-                    const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                    Divider(height: 1, color: dividerColor),
                     ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3F4F6),
+                          color: neutralIconBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.description_outlined,
                           size: 20,
-                          color: Color(0xFF4B5563),
+                          color: neutralIconColor,
                         ),
                       ),
                       title: const Text(
@@ -775,15 +841,16 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(String title, BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF6B7280),
+          color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
         ),
       ),
     );
